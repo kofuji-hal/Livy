@@ -813,12 +813,14 @@ section#postList div.post{
   border: 1px solid rgba(255, 255, 255, 0.25);
 }
 
-.bidLeft img {
-  width: 45px;
-  height: 45px;
+/* .bidLeft img {
+  width: ;
+  height: ;
   border-radius: 50%;
+  object-fit: cover;
+  margin-top: 12px;
   cursor: pointer;
-}
+} */
 
 .bidPrice {
   background: #cce4ff;
