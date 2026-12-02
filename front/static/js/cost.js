@@ -1,45 +1,5 @@
-
-document.addEventListener("DOMContentLoaded", () => {
-  const paymentButton = document.getElementById("paymentButton");
-  const errorDialog = document.getElementById("dialog-10");
-  const errorMessage = errorDialog?.querySelector(".glass-body p");
-  const errorCloseButton = errorDialog?.querySelector(".glass-btn");
-
-  if (!paymentButton) return;
-
-  paymentButton.addEventListener("click", () => {
-    const selectedPayment = document.querySelector(
-      'input[name="paymentMethod"]:checked'
-    );
-
-    if (!selectedPayment) {
-      if (errorMessage) {
-        errorMessage.textContent =
-          "決済方法を選択してください。";
-      }
-
-      if (errorDialog) {
-        errorDialog.classList.add("show");
-      }
-
-      return;
-    }
-
-    console.log("選択された決済方法：", selectedPayment.value);
-
-    /* 問題がなければ次の処理をここに書く */
-  });
-
-  if (errorCloseButton) {
-    errorCloseButton.addEventListener("click", () => {
-      errorDialog?.classList.remove("show");
-    });
-  }
-});
-
-
-
 document.addEventListener("DOMContentLoaded", function () {
+
   const decisionButtons = document.querySelectorAll(".paymentButton");
   const decisionModal = document.getElementById("decisionModal");
   const decisionModalTitle = document.getElementById("decisionModalTitle");
@@ -47,12 +7,13 @@ document.addEventListener("DOMContentLoaded", function () {
   const decisionNoButton = document.getElementById("decisionNoButton");
 
   const paymentSection = document.querySelector(".paymentSection");
-  const costTitle = document.getElementById("costh2");
+  const costTitle = paymentSection?.querySelector(".costh2");
   const paymentRadios = document.querySelectorAll('input[name="paymentMethod"]');
   const paymentInputs = document.querySelectorAll(".paymentPanel input, .paymentPanel select");
   const expirationDate = document.getElementById("expirationDate");
 
   let modalStep = "purchase";
+
 
   /* 入力欄のエラーを表示 */
   function showPaymentError(input, message) {
@@ -72,11 +33,13 @@ document.addEventListener("DOMContentLoaded", function () {
     errorMessage.textContent = message;
 
     input.before(errorMessage);
+
     input.classList.add("paymentInputError");
     input.setAttribute("aria-invalid", "true");
   }
 
-  /* 指定した入力欄のエラーを削除 */
+
+  /* 入力欄のエラーを削除 */
   function clearPaymentError(input) {
     const formGroup = input.closest(".paymentFormGroup");
 
@@ -92,6 +55,7 @@ document.addEventListener("DOMContentLoaded", function () {
     input.removeAttribute("aria-invalid");
   }
 
+
   /* 入力欄のエラーをすべて削除 */
   function clearAllPaymentErrors() {
     document.querySelectorAll(".paymentError").forEach(function (error) {
@@ -104,6 +68,7 @@ document.addEventListener("DOMContentLoaded", function () {
     });
   }
 
+
   /* 決済方法未選択エラーを表示 */
   function showPaymentSelectError() {
     if (paymentSection) {
@@ -112,15 +77,18 @@ document.addEventListener("DOMContentLoaded", function () {
 
     const oldError = document.querySelector(".paymentSelectErrorMessage");
 
-    if (oldError || !costTitle) return;
+    if (oldError) return;
 
-    const errorMessage = document.createElement("p");
+    if (costTitle) {
+      const errorMessage = document.createElement("p");
 
-    errorMessage.classList.add("paymentSelectErrorMessage");
-    errorMessage.textContent = "いずれかを選択してください。";
+      errorMessage.classList.add("paymentSelectErrorMessage");
+      errorMessage.textContent = "いずれかを選択してください。";
 
-    costTitle.after(errorMessage);
+      costTitle.appendChild(errorMessage);
+    }
   }
+
 
   /* 決済方法未選択エラーを削除 */
   function clearPaymentSelectError() {
@@ -135,24 +103,36 @@ document.addEventListener("DOMContentLoaded", function () {
     }
   }
 
+
   /* 購入確認モーダルを表示 */
   function showPurchaseConfirmModal() {
-    if (!decisionModal || !decisionModalTitle) return;
+    if (
+      !decisionModal ||
+      !decisionModalTitle ||
+      !decisionYesButton ||
+      !decisionNoButton
+    ) {
+      return;
+    }
 
     modalStep = "purchase";
+
     decisionModalTitle.textContent = "本当に購入を確定しますか？";
     decisionYesButton.textContent = "はい";
     decisionNoButton.textContent = "いいえ";
+
     decisionModal.style.display = "flex";
   }
 
-  /* モーダルを閉じる */
+
+  /* 確認モーダルを閉じる */
   function closeDecisionModal() {
     if (!decisionModal) return;
 
     decisionModal.style.display = "none";
     modalStep = "purchase";
   }
+
 
   /* 決済方法を変更したとき */
   paymentRadios.forEach(function (radio) {
@@ -162,33 +142,30 @@ document.addEventListener("DOMContentLoaded", function () {
     });
   });
 
-  /* 有効期限のスラッシュを自動入力 */
+
+  /* 有効期限にスラッシュを自動入力 */
   if (expirationDate) {
     expirationDate.addEventListener("input", function () {
-      const originalValue = expirationDate.value;
-      const halfWidthValue = originalValue.replace(/\//g, "");
+      let value = expirationDate.value;
 
-      if (!/^[0-9]{0,4}$/.test(halfWidthValue)) {
-        clearPaymentError(expirationDate);
-        return;
+      value = value.replace(/\//g, "");
+
+      if (/^[0-9]{0,4}$/.test(value)) {
+        if (value.length >= 2) {
+          value = value.slice(0, 2) + "/" + value.slice(2, 4);
+        }
+
+        expirationDate.value = value;
       }
 
-      let formattedValue = halfWidthValue;
-
-      if (formattedValue.length >= 2) {
-        formattedValue =
-          formattedValue.slice(0, 2) +
-          "/" +
-          formattedValue.slice(2, 4);
-      }
-
-      expirationDate.value = formattedValue;
       clearPaymentError(expirationDate);
     });
   }
 
-  /* 入力し直した項目のエラーを削除 */
+
+  /* 入力し直したらエラーを削除 */
   paymentInputs.forEach(function (input) {
+
     if (input !== expirationDate) {
       input.addEventListener("input", function () {
         clearPaymentError(input);
@@ -198,11 +175,15 @@ document.addEventListener("DOMContentLoaded", function () {
     input.addEventListener("change", function () {
       clearPaymentError(input);
     });
+
   });
+
 
   /* 決済内容を確認するボタン */
   decisionButtons.forEach(function (decisionButton) {
+
     decisionButton.addEventListener("click", function () {
+
       clearAllPaymentErrors();
       clearPaymentSelectError();
 
@@ -210,8 +191,10 @@ document.addEventListener("DOMContentLoaded", function () {
         'input[name="paymentMethod"]:checked'
       );
 
-      /* 決済方法が選択されていない場合 */
+
+      /* 決済方法が選択されていない */
       if (!selectedPayment) {
+
         showPaymentSelectError();
 
         if (paymentSection) {
@@ -224,10 +207,14 @@ document.addEventListener("DOMContentLoaded", function () {
         return;
       }
 
+
+      /* 選択された決済方法を取得 */
       const paymentItem = selectedPayment.closest(".paymentItem");
 
       if (!paymentItem) return;
 
+
+      /* 選択された決済方法の入力欄だけ取得 */
       const inputs = paymentItem.querySelectorAll(
         ".paymentPanel input, .paymentPanel select"
       );
@@ -235,70 +222,112 @@ document.addEventListener("DOMContentLoaded", function () {
       let hasError = false;
       let firstErrorInput = null;
 
-      /* 選択中の決済方法だけ入力確認 */
+
+      /* 入力チェック */
       inputs.forEach(function (input) {
+
         const value = input.value.trim();
+
         let message = "";
 
-        /* 未入力確認 */
+
+        /* 未入力チェック */
         if (value === "") {
+
           if (input.id === "cardNumber") {
             message = "カード番号を入力してください。";
-          } else if (input.id === "expirationDate") {
+          }
+
+          else if (input.id === "expirationDate") {
             message = "有効期限を入力してください。";
-          } else if (input.id === "securityCode") {
+          }
+
+          else if (input.id === "securityCode") {
             message = "セキュリティコードを入力してください。";
-          } else if (input.id === "convenienceStore") {
+          }
+
+          else if (input.id === "convenienceStore") {
             message = "コンビニを選択してください。";
-          } else if (input.id === "bankName") {
+          }
+
+          else if (input.id === "bankName") {
             message = "銀行名を入力してください。";
-          } else if (input.id === "branchName") {
+          }
+
+          else if (input.id === "branchName") {
             message = "支店名を入力してください。";
-          } else if (input.id === "accountType") {
+          }
+
+          else if (input.id === "accountType") {
             message = "口座種別を選択してください。";
-          } else if (input.id === "accountNumber") {
+          }
+
+          else if (input.id === "accountNumber") {
             message = "口座番号を入力してください。";
-          } else if (input.id === "accountHolder") {
+          }
+
+          else if (input.id === "accountHolder") {
             message = "口座名義を入力してください。";
-          } else {
+          }
+
+          else {
             message = "入力してください。";
           }
+
         }
 
-        /* カード番号の形式確認 */
+
+        /* カード番号チェック */
         else if (input.id === "cardNumber") {
+
           const cardNumber = value.replace(/\s/g, "");
 
           if (!/^[0-9]+$/.test(cardNumber)) {
             message = "カード番号は半角数字で入力してください。";
           }
+
         }
 
-        /* 有効期限の形式確認 */
+
+        /* 有効期限チェック */
         else if (input.id === "expirationDate") {
-          const expirationPattern = /^(0[1-9]|1[0-2])\/[0-9]{2}$/;
+
+          const expirationPattern =
+            /^(0[1-9]|1[0-2])\/[0-9]{2}$/;
 
           if (!expirationPattern.test(value)) {
-            message = "有効期限はMM/YYの形式で入力してください。";
+            message =
+              "有効期限はMM/YYの形式で入力してください。";
           }
+
         }
 
-        /* セキュリティコードの形式確認 */
+
+        /* セキュリティコードチェック */
         else if (input.id === "securityCode") {
+
           if (!/^[0-9]+$/.test(value)) {
-            message = "セキュリティコードは半角数字で入力してください。";
+            message =
+              "セキュリティコードは半角数字で入力してください。";
           }
+
         }
 
-        /* 口座番号の形式確認 */
+
+        /* 口座番号チェック */
         else if (input.id === "accountNumber") {
+
           if (!/^[0-9]+$/.test(value)) {
-            message = "口座番号は半角数字で入力してください。";
+            message =
+              "口座番号は半角数字で入力してください。";
           }
+
         }
 
-        /* エラーを表示 */
+
+        /* エラー表示 */
         if (message !== "") {
+
           showPaymentError(input, message);
 
           if (!firstErrorInput) {
@@ -307,69 +336,107 @@ document.addEventListener("DOMContentLoaded", function () {
 
           hasError = true;
         }
+
       });
+
 
       /* 入力エラーがある場合 */
       if (hasError) {
+
         if (firstErrorInput) {
+
           firstErrorInput.focus();
+
           firstErrorInput.scrollIntoView({
             behavior: "smooth",
             block: "center"
           });
+
         }
 
         return;
       }
 
-      /* エラーがなければ購入確認モーダルを表示 */
+
+      /* エラーがなければ確認モーダル */
       showPurchaseConfirmModal();
+
     });
+
   });
 
-  /* モーダルの「はい」 */
+
+  /* モーダル「はい」 */
   if (decisionModal && decisionYesButton) {
+
     decisionYesButton.addEventListener("click", function () {
+
+      /* 購入確定確認 */
       if (modalStep === "purchase") {
+
         modalStep = "chat";
-        decisionModalTitle.textContent = "取引チャットへ遷移しますか？";
+
+        decisionModalTitle.textContent =
+          "取引チャットへ遷移しますか？";
+
         return;
       }
 
+
+      /* チャット画面へ */
       if (modalStep === "chat") {
         window.location.href = "chat.html";
       }
+
     });
+
   }
 
-  /* モーダルの「いいえ」 */
+
+  /* モーダル「いいえ」 */
   if (decisionModal && decisionNoButton) {
+
     decisionNoButton.addEventListener("click", function () {
+
+      /* 購入確認なら閉じる */
       if (modalStep === "purchase") {
+
         closeDecisionModal();
+
         return;
       }
 
+
+      /* チャットへ行かない場合はマイページ */
       if (modalStep === "chat") {
         window.location.href = "myPage.html";
       }
+
     });
+
   }
 
-  /* モーダルの背景を押したとき */
+
+  /* モーダル背景クリック */
   if (decisionModal) {
+
     decisionModal.addEventListener("click", function (event) {
+
       if (
         event.target === decisionModal &&
         modalStep === "purchase"
       ) {
         closeDecisionModal();
       }
+
     });
+
   }
 
-  /* Escapeキーを押したとき */
+
+  /* Escapeキー */
   document.addEventListener("keydown", function (event) {
+
     if (
       event.key === "Escape" &&
       decisionModal &&
@@ -378,5 +445,7 @@ document.addEventListener("DOMContentLoaded", function () {
     ) {
       closeDecisionModal();
     }
+
   });
+
 });
