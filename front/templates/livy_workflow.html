@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Livy | 依頼・契約</title>
+
+    <!-- CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/common.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/livy_workflow.css') }}">
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho&display=swap" rel="stylesheet">
+</head>
+
+<body class="livy-workflow shippori-mincho-regular">
+    <header class="workflow-header">
+        <a class="workflow-logo" href="/" aria-label="Livy トップ">
+            <img src="{{ url_for('static', filename='image/Logo01.PNG') }}" alt="Livy">
+        </a>
+        <nav class="workflow-menu" aria-label="メイン">
+            <a href="/search">案件を探す</a>
+            {% if session.get('uid') %}
+                <a href="/search?mine=1">自分の依頼</a>
+                <a href="/post">SOS投稿</a>
+                <a href="/contracts">契約一覧</a>
+                <form method="post" action="/logout">
+                    <input type="hidden" name="_csrf" value="{{ csrf() }}">
+                    <button>ログアウト</button>
+                </form>
+            {% else %}
+                <a href="/login">ログイン</a>
+                <a href="/signup">会員登録</a>
+            {% endif %}
+        </nav>
+    </header>
+
+    <main class="workflow-main">
+        {% macro token() %}<input type="hidden" name="_csrf" value="{{ csrf() }}">{% endmacro %}
+        {% if mode in ['signup','login'] %}
+            <h1>{{ '会員登録' if mode == 'signup' else 'ログイン' }}</h1>
+            <form method="post" class="workflow-card workflow-form">
+            {{ token() }}
+            <label>メールアドレス <input name="email" type="email" autocomplete="username" maxlength="254" required></label>
+            <label>パスワード <input name="password" type="password" autocomplete="{{ 'new-password' if mode == 'signup' else 'current-password' }}" maxlength="128" {% if mode == 'signup' %}minlength="12"{% endif %} required></label>
+            {% if mode == 'signup' %}
+            <label>種別 <select name="role"><option value="01">生徒</option><option value="02">先生</option></select></label>
+            <label><input type="checkbox" name="agree" value="yes" required> <a href="/terms">利用規約</a>に同意する</label>
+            {% endif %}
+            <button>{{ '登録する' if mode == 'signup' else 'ログインする' }}</button>
+            </form>
+        {% elif mode == 'search' %}
+            <h1>{{ '自分の依頼' if filters.get('mine') == '1' else '案件検索' }}</h1>
+            <form method="get" action="/search" class="workflow-card workflow-search">
+            <input autocomplete="off" name="q" aria-label="キーワード" placeholder="キーワード" maxlength="100" value="{{ filters.get('q','') }}">
+            <select name="category_id" aria-label="カテゴリ"><option value="">全カテゴリ</option>{% for c in categories %}<option value="{{ c.id }}" {% if filters.get('category_id') == c.id|string %}selected{% endif %}>{{ c.label }}</option>{% endfor %}</select>
+            <input type="number" name="min_budget" aria-label="最低予算" placeholder="最低予算（円）" min="1" value="{{ filters.get('min_budget','') }}">
+            <input type="number" name="max_budget" aria-label="最高予算" placeholder="最高予算（円）" min="1" value="{{ filters.get('max_budget','') }}">
+            {% if filters.get('mine')=='1' %}<input type="hidden" name="mine" value="1">{% endif %}
+            <button>検索</button></form>
+            {% for item in items %}<article class="workflow-card"><h2><a href="{{ url_for('request_detail',rid=item.id) }}">{{ item.title }}</a></h2><p>{{ item.detail }}</p><p>上限 {{ '{:,}'.format(item.budget) }} 円 / {{ {'01':'募集中','02':'先生決定','03':'対応中','04':'完了','05':'取消'}.get(item.status) }}</p></article>
+            {% else %}<p>該当する案件はありません。</p>{% endfor %}
+            <nav class="workflow-menu" aria-label="ページ">{% if prev_url %}<a href="{{ prev_url }}">前へ</a>{% endif %}{% if next_url %}<a href="{{ next_url }}">次へ</a>{% endif %}</nav>
+        {% elif mode == 'post' %}
+            <h1>{{ '依頼の編集' if item else 'SOS投稿' }}</h1>
+            <form method="post" class="workflow-card workflow-form">{{ token() }}
+            <label>タイトル <input name="title" maxlength="20" value="{{ item.title if item else '' }}" required></label>
+            <label>カテゴリ <select name="category_id"><option value="">未選択</option>{% for c in categories %}<option value="{{ c.id }}" {% if item and item.category_id == c.id %}selected{% endif %}>{{ c.label }}</option>{% endfor %}</select></label>
+            <label>タグ <input name="tag" maxlength="20" value="{{ item.tag if item else '' }}"></label>
+            <label>詳しい内容 <textarea name="detail" maxlength="100" required>{{ item.detail if item else '' }}</textarea></label>
+            <label>上限価格（円） <input name="budget" type="number" min="1" max="100000000" value="{{ item.budget if item else '' }}" required></label>
+            <label>納期（日本時間） <input name="deadline" type="datetime-local" value="{{ item.local_deadline if item else '' }}" required></label>
+            <button>{{ '保存' if item else '投稿する' }}</button></form>
+        {% elif mode == 'detail' %}
+            <h1>{{ item.title }}</h1>
+            <article class="workflow-card"><p>{{ item.detail }}</p><p>タグ: {{ item.tag or 'なし' }} / 上限 {{ '{:,}'.format(item.budget) }} 円</p><p>納期（日本時間）: {{ display_deadline(item.deadline) }} / {{ {'01':'募集中','02':'先生決定','03':'対応中','04':'完了','05':'取消'}.get(item.status) }}</p></article>
+            {% if item.status=='01' and session.get('uid')==item.owner_id %}
+            {% if not bids %}<a href="{{ url_for('edit_form',rid=item.id) }}">依頼を編集</a>{% endif %}
+            <form method="post" action="{{ url_for('request_action',rid=item.id,action='cancel') }}">{{ token() }}<button>募集を取り消す</button></form>
+            {% elif item.status=='01' and role=='02' and not bids %}
+            <form method="post" class="workflow-card workflow-form" action="{{ url_for('request_action',rid=item.id,action='bids') }}">{{ token() }}
+            <label>提案金額（円） <input type="number" name="amount" min="1" max="{{ item.budget }}" required></label>
+            <button>入札する</button></form>
+            {% endif %}
+            {% if bids %}<h2>入札</h2><ul>{% for b in bids %}<li>入札 #{{ b.id }}：{{ '{:,}'.format(b.amount) }} 円 / {{ {'01':'入札中','02':'落札','03':'落選','04':'取消'}.get(b.state) }}
+            {% if item.status=='01' and b.state=='01' and session.get('uid')==item.owner_id %}
+            <form method="post" action="{{ url_for('request_action',rid=item.id,action='accept') }}">{{ token() }}<input type="hidden" name="bid_id" value="{{ b.id }}"><button>この入札を採用</button></form>
+            {% endif %}</li>{% endfor %}</ul>{% endif %}
+        {% elif mode == 'contracts' %}
+            <h1>契約一覧</h1>
+            {% for c in contracts %}<article class="workflow-card"><a href="{{ url_for('contract_page',cid=c.id) }}">契約 #{{ c.id }}（依頼 #{{ c.request_id }}）</a></article>{% else %}<p>契約はありません。</p>{% endfor %}
+        {% elif mode == 'contract' %}
+            <h1>契約 #{{ con.id }}</h1>
+            <article class="workflow-card">
+            <p>依頼 #{{ con.request_id }} / 採用入札 #{{ con.bid_id }}</p>
+            <p>契約金額：{{ '{:,}'.format(con.amount) }} 円</p>
+            <p>模擬決済状況：{{ {'unpaid':'未払い','held':'仮払い済み','released':'支払い確定','refunded':'返金済み','cancelled':'取消済み'}.get(con.payment_state) }}</p>
+            <p>授業用の模擬決済です。実際の支払い・送金・返金は発生しません。</p>
+            {% if session.get('uid')==con.owner_id %}
+            {% for action,label in [('hold','仮払いする'),('release','承認して支払い確定'),('refund','キャンセル・返金')] %}
+            {% if (action=='hold' and con.payment_state=='unpaid') or (action=='release' and con.payment_state=='held') or (action=='refund' and con.payment_state in ['unpaid','held']) %}
+            <form method="post" action="{{ url_for('contract_action',cid=con.id,action=action) }}">{{ token() }}<button>{{ label }}</button></form>
+            {% endif %}{% endfor %}
+            {% endif %}</article>
+        {% elif mode == 'error' %}
+            <h1>操作を完了できませんでした</h1><p>{{ message }}</p><a href="/search">案件検索に戻る</a>
+        {% endif %}
+    </main>
+</body>
+</html>
