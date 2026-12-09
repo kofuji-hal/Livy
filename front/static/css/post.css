@@ -1,0 +1,500 @@
+@charset "utf-8";
+
+body {
+  background-image: url(../image/backImg06.jpg);
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+  color: #000;
+  user-select: none;
+}
+
+/* ヘッダー */
+header {
+  position: fixed;
+  top: 0;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* ロゴ */
+header div.center img {
+  width: 780px;
+  height: auto;
+}
+
+/* メイン */
+main {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  padding: 80px 20px 80px;
+  box-sizing: border-box;
+}
+
+/* 投稿フォーム全体 */
+.postForm {
+  width: 100%;
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+/* 中央コンテンツ */
+#content {
+  width: 100%;
+  min-height: 650px;
+  margin: 0 auto;
+  padding: 45px 55px;
+  box-sizing: border-box;
+  background: rgba(255, 255, 255, 0.20);
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  border-radius: 24px;
+  box-shadow:
+    0 10px 35px rgba(0, 0, 0, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.65);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+/* 投稿エリア */
+.postArea {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  width: 100%;
+}
+
+/* 入力項目 */
+.postFormGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+}
+
+/* タイトル入力欄 */
+.postFormGroup input {
+  width: 100%;
+  padding: 13px 16px;
+  box-sizing: border-box;
+  color: #333;
+  font-size: 1rem;
+  background: rgba(255, 255, 255, 0.50);
+  border: 1px solid rgba(255, 255, 255, 0.75);
+  border-radius: 12px;
+  outline: none;
+  box-shadow:
+    inset 0 1px 3px rgba(0, 0, 0, 0.08),
+    0 3px 10px rgba(0, 0, 0, 0.05);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+/* 本文入力欄 */
+.postFormGroup textarea {
+  width: 100%;
+  min-height: 230px;
+  padding: 16px;
+  box-sizing: border-box;
+  color: #333;
+  font-size: 1rem;
+  line-height: 1.7;
+  background: rgba(255, 255, 255, 0.50);
+  border: 1px solid rgba(255, 255, 255, 0.75);
+  border-radius: 14px;
+  outline: none;
+  resize: none;
+  box-shadow:
+    inset 0 1px 3px rgba(0, 0, 0, 0.08),
+    0 3px 10px rgba(0, 0, 0, 0.05);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+/* 入力中 */
+.postFormGroup input:focus,
+.postFormGroup textarea:focus {
+  background: rgba(255, 255, 255, 0.70);
+  border-color: rgba(102, 126, 234, 0.60);
+  box-shadow:
+    0 0 0 3px rgba(102, 126, 234, 0.12),
+    inset 0 1px 3px rgba(0, 0, 0, 0.06);
+}
+
+/* プレースホルダー */
+.postFormGroup input::placeholder,
+.postFormGroup textarea::placeholder {
+  color: rgba(80, 80, 80, 0.55);
+}
+
+/* タグ全体 */
+.tagGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  flex: 1;
+}
+
+/* タグ追加ボタンと選択済みタグ */
+.tagSelectRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-width: 0;
+}
+
+/* タグ追加ボタン */
+.accordionBtn {
+  flex-shrink: 0;
+  position: relative;
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  padding: 7px 20px;
+  margin: 5px 5px;
+  color: #fff;
+  background: #6984e5;
+  font-weight: 600;
+  border: none;
+  border-radius: 50px;
+  cursor: pointer;
+  transition: 0.3s ease-in-out;
+  filter: drop-shadow(0px 2px 4px #ccc);
+  box-shadow: 2px 3px 8px rgb(164, 158, 166);
+}
+
+.accordionBtn:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    0 15px 30px -5px rgb(0 0 0 / 15%),
+    0 0 5px rgb(0 0 0 / 10%);
+}
+
+/* 選択済みタグ */
+.selectedTags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+/* タグボタン */
+.tag {
+  position: relative;
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  padding: 7px 20px;
+  margin: 5px 5px 20px 5px;
+  color: #fff;
+  background: #6984e5;
+  font-weight: 600;
+  border: none;
+  border-radius: 50px;
+  cursor: pointer;
+  transition: 0.3s ease-in-out;
+  filter: drop-shadow(0px 2px 4px #ccc);
+  box-shadow: 2px 3px 8px rgb(164, 158, 166);
+}
+
+.tag:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    0 15px 30px -5px rgb(0 0 0 / 15%),
+    0 0 5px rgb(0 0 0 / 10%);
+}
+
+/* 投稿条件 */
+.postConditions {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  width: 100%;
+}
+
+/* 右側の入札上限と納期 */
+.conditionRight {
+  display: flex;
+  align-items: flex-end;
+  gap: 16px;
+  width: 100%;
+}
+
+.conditionRight .postFormGroup {
+  flex: 1;
+  min-width: 0;
+}
+
+.conditionRight label {
+  color: #333;
+}
+
+/* アコーディオンパネル */
+.accordionPanel {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 12px;
+  background: rgba(255, 255, 255, 0.35);
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  border-radius: 14px;
+}
+
+.accordionPanel[hidden] {
+  display: none;
+}
+
+.accordionPanel .tag {
+  margin: 0;
+}
+
+.accordionPanel .tag[aria-pressed="true"] {
+  background: #405bb8;
+  box-shadow: 0 0 0 3px rgba(64, 91, 184, 0.2);
+}
+
+/* 選択済みタグ */
+.selectedTag {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px 6px 14px;
+  color: #fff;
+  background: #526dc5;
+  border-radius: 50px;
+  box-shadow: 2px 3px 8px rgb(164, 158, 166);
+}
+
+/* 選択済みタグの削除ボタン */
+.selectedTagRemove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  color: #405bb8;
+  background: #fff;
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+  font: inherit;
+  line-height: 1;
+}
+
+/* 画像ファイル入力 */
+.postArea > .postFormGroup:last-child input[type="file"] {
+  padding: 10px;
+  cursor: pointer;
+}
+
+/* 選択画像 */
+.selectedImgs img {
+  display: block;
+  max-width: 100%;
+  max-height: 280px;
+  object-fit: contain;
+  border-radius: 12px;
+}
+
+/* 画面幅が狭い場合 */
+@media (max-width: 768px) {
+  .conditionRight {
+    align-items: stretch;
+    flex-direction: column;
+  }
+}
+
+/* 戻るボタン */
+.backBtn {
+  position: fixed;
+  top: 20px;
+  left: 24px;
+  z-index: 10;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 10px 16px;
+  color: #526dc5;
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  border-radius: 50px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.1);
+  font-size: 1rem;
+  text-decoration: none;
+  transition: color 0.2s ease, transform 0.2s ease;
+}
+
+.backBtn i {
+  font-size: 1.15rem;
+}
+
+.backBtn:hover {
+  color: #354d9e;
+  transform: translateX(-3px);
+}
+
+/* 画像選択ボタン */
+.imageSelectBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 0 22px;
+  color: #526dc5;
+  background: rgba(255, 255, 255, 0.48);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  border-radius: 12px;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.06);
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.imageSelectBtn:hover {
+  background: rgba(255, 255, 255, 0.75);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.1);
+}
+
+.imageSelectBtn i {
+  font-size: 1.2rem;
+}
+
+/* 選択画像エリア */
+.selectedImgs[hidden] {
+  display: none;
+}
+
+.selectedImgs {
+  padding: 8px;
+  background: rgba(255, 255, 255, 0.38);
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  border-radius: 14px;
+}
+
+/* 投稿ボタン */
+.submitPostBtn {
+  display: block;
+  min-width: 190px;
+  margin: 28px 0 0 auto;
+  padding: 13px 32px;
+  color: #fff;
+  background: #6984e5;
+  border: 0;
+  border-radius: 50px;
+  /* box-shadow: 2px 4px 12px rgba(85, 102, 174, 0.28); */
+  /* 投稿ボタンの影 */
+  box-shadow:
+    0 6px 15px rgba(0, 0, 0, 0.25),
+    0 3px 6px rgba(85, 102, 174, 0.3);
+
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease,
+    background-color 0.2s ease;
+}
+
+.submitPostBtn:hover {
+  background: #526dc5;
+  transform: translateY(-2px);
+  box-shadow: 0 8px 18px rgba(85, 102, 174, 0.32);
+}
+
+/* 選択画像一覧 */
+.selectedImgs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 15px;
+}
+
+/* 選択画像 */
+.selectedImageItem {
+  position: relative;
+  width: 180px;
+  height: 140px;
+}
+
+/* プレビュー画像 */
+.selectedImageItem img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 12px;
+}
+
+/* 画像削除ボタン */
+.removeImageBtn {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 25px;
+  height: 25px;
+  padding: 0;
+  color: #fff;
+  background: rgba(0, 0, 0, 0.6);
+  border: none;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+/* 削除ボタンのホバー */
+.removeImageBtn:hover {
+  background: rgba(214, 0, 0, 0.8);
+}
+
+
+
+/* 投稿フォームのエラー文 */
+.postError {
+  margin: 0 0 5px 0;
+  color: #d60000;
+  font-family: "Shippori Mincho", serif;
+  font-size: 0.7rem;
+  font-weight: 400;
+  line-height: 1.4;
+  text-align: left;
+}
+
+/* 入力欄のエラー */
+.postFormGroup input.postInputError,
+.postFormGroup textarea.postInputError {
+  border: 2px solid #d60000;
+  background: rgba(255, 235, 235, 0.55);
+}
+
+/* エラー入力欄のフォーカス */
+.postFormGroup input.postInputError:focus,
+.postFormGroup textarea.postInputError:focus {
+  border: 2px solid #d60000;
+  box-shadow: 0 0 0 3px rgba(214, 0, 0, 0.12);
+}
+
+/* タグ未選択時 */
+.tagGroup.postInputError {
+  border: 2px solid #d60000;
+  border-radius: 14px;
+  padding: 10px;
+  background: rgba(255, 235, 235, 0.25);
+}

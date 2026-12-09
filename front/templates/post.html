@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Livy Post</title>
+
+    <!-- css -->
+    <link rel="stylesheet" type="text/css" href="../static/css/common.css">
+    <link rel="stylesheet" type="text/css" href="../static/css/post.css">
+
+    <!-- js -->
+    <script src="../static/js/common.js" defer></script>
+    <script src="../static/js/post.js" defer></script>
+
+    <!-- font awesome -->
+    <link href="https://use.fontawesome.com/releases/v6.7.2/css/all.css" rel="stylesheet">
+
+    <!-- fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho&display=swap" rel="stylesheet">
+
+</head>
+
+<body class="shippori-mincho-regular">
+
+    <header>
+
+        <div class="center">
+          <img src="../static/image/Logo02.PNG" alt="Livy Logo01">
+        </div>
+
+    </header>
+
+    <a href="javascript:history.back()" class="backBtn shippori-mincho-regular" aria-label="前のページに戻る">
+      <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+      <span>戻る</span>
+    </a>
+
+    <main>
+
+      <form class="postForm">
+        <div id="content">
+
+        <section class="postArea">
+
+          <!-- タイトル -->
+          <div class="postFormGroup">
+            <!-- <label for="postTitle">タイトル</label> -->
+            <input type="text" id="postTitle" name="postTitle" placeholder="タイトルを入力" maxlength="100" class="shippori-mincho-regular">
+          </div>
+
+          <!-- 本文 -->
+          <div class="postFormGroup">
+            <!-- <label for="postText">本文</label> -->
+            <textarea id="postText" name="postText" placeholder="本文を入力" class="shippori-mincho-regular"></textarea>
+          </div>
+
+          <div class="postConditions">
+
+            <!-- タグ -->
+            <div class="tagGroup">
+
+              <div class="tagSelectRow">
+                <button type="button" class="accordionBtn shippori-mincho-regular" aria-expanded="false" aria-controls="tagAccordionPanel">＋ タグ追加</button>
+
+                <!-- 選択済みタグ -->
+                <div class="selectedTags">
+                  <!-- JSで選択したタグを追加 -->
+                </div>
+              </div>
+
+              <!-- アコーディオンメニュー -->
+              <div class="accordionPanel" id="tagAccordionPanel" hidden>
+                <button type="button" class="tag shippori-mincho-regular" aria-pressed="false">カテゴリ名</button>
+                <button type="button" class="tag shippori-mincho-regular" aria-pressed="false">カテゴリ名</button>
+                <button type="button" class="tag shippori-mincho-regular" aria-pressed="false">カテゴリ名</button>
+              </div>
+
+            </div>
+
+            <div class="conditionRight">
+              <!-- 入札上限 -->
+              <div class="postFormGroup">
+                <input type="number" id="payment" name="payment" min="500" step="1" placeholder="入札上限（500円以上）" class="shippori-mincho-regular">
+              </div>
+
+              <!-- 納期期日 -->
+              <div class="postFormGroup">
+                <label for="day">納期選択</label>
+                <input type="date" id="day" name="day" class="shippori-mincho-regular">
+              </div>
+            </div>
+
+          </div>
+
+          <!-- 画像 -->
+          <div class="postFormGroup imageFormGroup">
+            <label for="imgInput" class="imageSelectBtn shippori-mincho-regular">
+              <i class="fa-regular fa-image" aria-hidden="true"></i>
+              <span>画像を選択</span>
+            </label>
+            <input type="file" name="image" id="imgInput" accept="image/*" multiple hidden>
+            <div class="selectedImgs" hidden></div>
+          </div>
+
+        </section>
+
+        </div>
+        <!-- 投稿完了後、index.htmlに遷移 -->
+        <button type="button" class="submitPostBtn shippori-mincho-regular">投稿する</button>
+      </form>
+
+    </main>
+
+
+    
+
+
+    <!-- 汎用エラー出力 -->
+    <button id="dialog-btn-10">エラー確認用ボタン<br>エラー出力できるようになったら消す</button>
+      <div id="dialog-10" class="dialog shippori-mincho-regular">
+        <div class="dialog-content">
+
+          <div class="glass-header">
+            <span>Error</span>
+          </div>
+
+          <div class="glass-body">
+            <p>エラーメッセージ</p>
+          </div>
+          
+          <div class="glass-footer">
+            <button class="glass-btn shippori-mincho-regular">Close</button>
+          </div>
+
+        </div>
+      </div>
+
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+
+    
+</body>
+
+</html>
