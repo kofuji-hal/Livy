@@ -485,10 +485,3 @@ document.addEventListener("mousemove", function (event) {
 document.addEventListener("mouseup", function () {
  isDragging = false;
 });
-
-// 通話ボタン
-const callButton = document.querySelector(".call_button");
-
-callButton.addEventListener("click", function () {
- alert("通話機能は現在準備中です");
-});
