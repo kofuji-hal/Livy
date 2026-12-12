@@ -1,4 +1,4 @@
 from backend.web import create_app
 
 if __name__ == '__main__':
-    create_app().run(host='127.0.0.1', port=8000)
+    create_app({'AUCTION_WORKER': True}).run(host='127.0.0.1', port=8000)

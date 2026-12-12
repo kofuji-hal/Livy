@@ -6,6 +6,7 @@ from pathlib import Path
 import re
 import secrets
 import sqlite3
+from threading import Event, Thread
 from urllib.parse import urlencode
 
 from flask import Flask, abort, jsonify, redirect, render_template, request, session, url_for
@@ -23,7 +24,7 @@ def create_app(config=None):
         DATABASE=str(ROOT/'instance/livy.sqlite3'),
         MAX_CONTENT_LENGTH=16*1024, MAX_FORM_PARTS=30, SESSION_COOKIE_HTTPONLY=True,
         SESSION_COOKIE_SAMESITE='Lax', PERMANENT_SESSION_LIFETIME=timedelta(hours=2),
-        TRUSTED_HOSTS=['localhost','127.0.0.1'],
+        TRUSTED_HOSTS=['localhost','127.0.0.1'], AUCTION_WORKER=False,
     )
     if config:
         app.config.update(config)
@@ -48,6 +49,12 @@ def create_app(config=None):
     @app.before_request
     def protect_writes():
         if request.method not in {'GET','HEAD','OPTIONS'}:
+            if request.endpoint in {'post_form','edit_form'} or (
+                request.endpoint=='api' and re.fullmatch(r'/api/requests(?:/[1-9][0-9]{0,9})?',request.path)
+                and request.method in {'POST','PATCH'}
+            ):
+                request.max_content_length=2*1024*1024
+                request.max_form_memory_size=2*1024*1024
             got = request.headers.get('X-CSRF-Token') or request.form.get('_csrf','')
             expected=session.get('csrf','')
             require(bool(expected) and got.isascii() and hmac.compare_digest(got,expected),403,
@@ -80,13 +87,16 @@ def create_app(config=None):
             raw_category=request.form.get('category_id','')
             category=int(raw_category) if raw_category else None
             dt=datetime.fromisoformat(request.form.get('deadline',''))
-            if dt.tzinfo is not None:
+            raw_auction=request.form.get('auction_deadline','')
+            close=datetime.fromisoformat(raw_auction) if raw_auction else None
+            if dt.tzinfo is not None or (close and close.tzinfo is not None):
                 raise ValueError()
         except ValueError:
             raise ApiError(400,'予算・カテゴリ・納期の入力を確認してください') from None
         return {'title':request.form.get('title'),'tag':request.form.get('tag',''),
                 'detail':request.form.get('detail'),'budget':budget,
-                'deadline':dt.isoformat()+'+09:00','category_id':category}
+                'deadline':dt.isoformat()+'+09:00','category_id':category,
+                **({'auction_deadline':close.isoformat()+'+09:00'} if close else {})}
 
     @app.get('/')
     def index():
@@ -176,8 +186,9 @@ def create_app(config=None):
         if request.method=='POST':
             store.run(actor(),'PATCH',route,{},create_or_edit_fields())
             return redirect(url_for('request_detail',rid=rid),303)
-        item['local_deadline']=datetime.fromisoformat(item['deadline']).astimezone(
-            local_tz).strftime('%Y-%m-%dT%H:%M')
+        for key in ('deadline','auction_deadline'):
+            if item[key]:
+                item['local_'+key]=datetime.fromisoformat(item[key]).astimezone(local_tz).strftime('%Y-%m-%dT%H:%M')
         return form_page(item)
 
     @app.get('/requests/<int:rid>')
@@ -189,7 +200,14 @@ def create_app(config=None):
             _, bids=store.run(actor(),'GET',f'/api/requests/{rid}/bids',{}, {})
             with store.db() as db:
                 role=store.one(db,'SELECT role FROM users WHERE id=?',actor())['role']
-        return render_template('livy_workflow.html',mode='detail',item=item,bids=bids,role=role)
+        auction=store.auction_view(rid,actor()) if item['auction_deadline'] else None
+        return render_template('livy_workflow.html',mode='detail',item=item,bids=bids,role=role,auction=auction)
+
+    @app.get('/requests/<int:rid>/auction')
+    def auction_status(rid):
+        _, item=store.run(actor(),'GET',f'/api/requests/{rid}',{}, {})
+        require(item['auction_deadline'] is not None,404,'期限付き入札ではありません')
+        return jsonify(store.auction_view(rid,actor()))
 
     @app.post('/requests/<int:rid>/<any(bids,accept,cancel):action>')
     def request_action(rid,action):
@@ -214,6 +232,7 @@ def create_app(config=None):
     @app.get('/contracts')
     def contract_list():
         login_required()
+        store.settle_due()
         with store.db() as db:
             contracts=[store.contract(db,r['id']) for r in db.execute(
                 'SELECT c.id FROM contracts c JOIN requests r ON c.request_id=r.id JOIN bids b ON b.id=c.bid_id WHERE r.owner_id=? OR b.teacher_id=? ORDER BY c.id DESC LIMIT 100',
@@ -245,4 +264,15 @@ def create_app(config=None):
         code,result=store.run(actor(),request.method,path,from_query(),data)
         return jsonify(result),code
 
+    if app.config['AUCTION_WORKER']:
+        stop=Event()
+        def settle_loop():
+            while not stop.wait(1):
+                try:
+                    store.settle_due()
+                except sqlite3.Error:
+                    app.logger.exception('入札締切の確定処理に失敗しました')
+        worker=Thread(target=settle_loop, name='livy-auction', daemon=True)
+        worker.start()
+        app.extensions['auction_worker']=(stop,worker)
     return app
