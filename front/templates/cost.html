@@ -67,118 +67,121 @@
           </dl>
         </section>
 
-        <!-- 決済方法 -->
-        <section class="paymentSection">
+        <form id="paymentForm" action="/payment" method="POST">
 
-          <div class="center costh2">
-            <h2>決済方法選択</h2>
-          </div>
+          <!-- 決済方法 -->
+          <section class="paymentSection">
 
-          <div class="paymentList">
+            <div class="center costh2">
+              <h2>決済方法選択</h2>
+            </div>
 
-            <!-- クレジットカード -->
-            <div class="paymentItem">
-              <label class="paymentOption">
-                <input type="radio" name="paymentMethod" value="creditCard">
-                <span class="customRadio"></span>
-                <span class="paymentName">クレジットカード</span>
-              </label>
+            <div class="paymentList">
 
-              <div class="paymentPanel">
-                <div class="paymentPanelInner">
+              <!-- クレジットカード -->
+              <div class="paymentItem">
+                <label class="paymentOption">
+                  <input type="radio" name="paymentMethod" value="creditCard">
+                  <span class="customRadio"></span>
+                  <span class="paymentName">クレジットカード</span>
+                </label>
 
-                  <div class="paymentFormGroup">
-                    <label for="cardNumber">カード番号</label>
-                    <input type="text" id="cardNumber" name="cardNumber" placeholder="1234 5678 9012 3456" inputmode="numeric" class="shippori-mincho-regular">
-                  </div>
+                <div class="paymentPanel">
+                  <div class="paymentPanelInner">
 
-                  <div class="cardSubInputs">
                     <div class="paymentFormGroup">
-                      <label for="expirationDate">有効期限</label>
-                      <input type="text" id="expirationDate" name="expirationDate" placeholder="MM / YY" inputmode="numeric" maxlength="5" class="shippori-mincho-regular">
+                      <label for="cardNumber">カード番号</label>
+                      <input type="text" id="cardNumber" name="cardNumber" placeholder="1234 5678 9012 3456" inputmode="numeric" class="shippori-mincho-regular">
+                    </div>
+
+                    <div class="cardSubInputs">
+                      <div class="paymentFormGroup">
+                        <label for="expirationDate">有効期限</label>
+                        <input type="text" id="expirationDate" name="expirationDate" placeholder="MM / YY" inputmode="numeric" maxlength="5" class="shippori-mincho-regular">
+                      </div>
+
+                      <div class="paymentFormGroup">
+                        <label for="securityCode">セキュリティコード</label>
+                        <input type="text" id="securityCode" name="securityCode" placeholder="123" inputmode="numeric" maxlength="3" class="shippori-mincho-regular">
+                      </div>
+                    </div>
+
+                  </div>
+                </div>
+              </div>
+
+              <!-- コンビニ払い -->
+              <div class="paymentItem">
+                <label class="paymentOption">
+                  <input type="radio" name="paymentMethod" value="convenienceStore">
+                  <span class="customRadio"></span>
+                  <span class="paymentName">コンビニ払い</span>
+                </label>
+
+                <div class="paymentPanel">
+                  <div class="paymentPanelInner">
+
+                    <div class="paymentFormGroup">
+                      <label for="convenienceStore">コンビニを選択</label>
+
+                      <select id="convenienceStore" name="convenienceStore" class="shippori-mincho-regular">
+                        <option value="">選択してください</option>
+                        <option value="sevenEleven">セブン‐イレブン</option>
+                        <option value="familyMart">ファミリーマート</option>
+                        <option value="lawson">ローソン</option>
+                      </select>
+                    </div>
+
+                  </div>
+                </div>
+              </div>
+
+              <!-- 銀行振込 -->
+              <div class="paymentItem">
+                <label class="paymentOption">
+                  <input type="radio" name="paymentMethod" value="bankTransfer">
+                  <span class="customRadio"></span>
+                  <span class="paymentName">銀行振込</span>
+                </label>
+
+                <div class="paymentPanel">
+                  <div class="paymentPanelInner">
+
+                    <div class="paymentFormGroup">
+                      <label for="bankName">銀行名</label>
+                      <input type="text" id="bankName" name="bankName" placeholder="銀行名を入力" class="shippori-mincho-regular">
                     </div>
 
                     <div class="paymentFormGroup">
-                      <label for="securityCode">セキュリティコード</label>
-                      <input type="text" id="securityCode" name="securityCode" placeholder="123" inputmode="numeric" maxlength="3" class="shippori-mincho-regular">
+                      <label for="branchName">支店名</label>
+                      <input type="text" id="branchName" name="branchName" placeholder="支店名を入力" class="shippori-mincho-regular">
                     </div>
-                  </div>
 
+                    <div class="paymentFormGroup">
+                      <label for="accountType">口座種別</label>
+                      <select id="accountType" name="accountType" class="shippori-mincho-regular">
+                        <option value="">選択してください</option>
+                        <option value="ordinary">普通</option>
+                        <option value="current">当座</option>
+                      </select>
+                    </div>
+
+                    <div class="paymentFormGroup">
+                      <label for="accountNumber">口座番号</label>
+                      <input type="text" id="accountNumber" name="accountNumber" placeholder="口座番号を入力" inputmode="numeric" class="shippori-mincho-regular">
+                    </div>
+
+                    <div class="paymentFormGroup">
+                      <label for="accountHolder">口座名義</label>
+                      <input type="text" id="accountHolder" name="accountHolder" placeholder="口座名義を入力" class="shippori-mincho-regular">
+                    </div>
+
+                  </div>
                 </div>
               </div>
+
             </div>
-
-            <!-- コンビニ払い -->
-            <div class="paymentItem">
-              <label class="paymentOption">
-                <input type="radio" name="paymentMethod" value="convenienceStore">
-                <span class="customRadio"></span>
-                <span class="paymentName">コンビニ払い</span>
-              </label>
-
-              <div class="paymentPanel">
-                <div class="paymentPanelInner">
-
-                  <div class="paymentFormGroup">
-                    <label for="convenienceStore">コンビニを選択</label>
-
-                    <select id="convenienceStore" name="convenienceStore" class="shippori-mincho-regular">
-                      <option value="">選択してください</option>
-                      <option value="sevenEleven">セブン‐イレブン</option>
-                      <option value="familyMart">ファミリーマート</option>
-                      <option value="lawson">ローソン</option>
-                    </select>
-                  </div>
-
-                </div>
-              </div>
-            </div>
-
-            <!-- 銀行振込 -->
-            <div class="paymentItem">
-              <label class="paymentOption">
-                <input type="radio" name="paymentMethod" value="bankTransfer">
-                <span class="customRadio"></span>
-                <span class="paymentName">銀行振込</span>
-              </label>
-
-              <div class="paymentPanel">
-                <div class="paymentPanelInner">
-
-                  <div class="paymentFormGroup">
-                    <label for="bankName">銀行名</label>
-                    <input type="text" id="bankName" name="bankName" placeholder="銀行名を入力" class="shippori-mincho-regular">
-                  </div>
-
-                  <div class="paymentFormGroup">
-                    <label for="branchName">支店名</label>
-                    <input type="text" id="branchName" name="branchName" placeholder="支店名を入力" class="shippori-mincho-regular">
-                  </div>
-
-                  <div class="paymentFormGroup">
-                    <label for="accountType">口座種別</label>
-                    <select id="accountType" name="accountType" class="shippori-mincho-regular">
-                      <option value="">選択してください</option>
-                      <option value="ordinary">普通</option>
-                      <option value="current">当座</option>
-                    </select>
-                  </div>
-
-                  <div class="paymentFormGroup">
-                    <label for="accountNumber">口座番号</label>
-                    <input type="text" id="accountNumber" name="accountNumber" placeholder="口座番号を入力" inputmode="numeric" class="shippori-mincho-regular">
-                  </div>
-
-                  <div class="paymentFormGroup">
-                    <label for="accountHolder">口座名義</label>
-                    <input type="text" id="accountHolder" name="accountHolder" placeholder="口座名義を入力" class="shippori-mincho-regular">
-                  </div>
-
-                </div>
-              </div>
-            </div>
-
-          </div>
+          </form>
         </section>
 
         <!-- 決済ボタン -->
@@ -221,7 +224,6 @@
 
 
     <!-- 汎用エラー出力 -->
-    <!-- css,jsはcommon -->
     <button id="dialog-btn-10">エラー確認用ボタン<br>エラー出力できるようになったら消す</button>
       <div id="dialog-10" class="dialog shippori-mincho-regular">
         <div class="dialog-content">
