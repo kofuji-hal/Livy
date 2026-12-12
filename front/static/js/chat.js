@@ -321,33 +321,45 @@ deliveryFile.addEventListener("change", function () {
  }
 });
 
+
+// トースト通知
+const toast = document.getElementById("toast");
+let toastTimer;
+
+function showToast(message) {
+  toast.textContent = message;
+  toast.classList.add("show");
+
+  clearTimeout(toastTimer);
+
+  toastTimer = setTimeout(function () {
+    toast.classList.remove("show");
+  }, 3000);
+}
+
 // 納品
 deliverySubmit.addEventListener("click", function () {
- // ファイル未選択チェック
- if (deliveryFile.files.length === 0) {
-  deliveryError.textContent = "納品するファイルを選択してください";
-  return;
- }
+  // ファイル未選択チェック
+  if (deliveryFile.files.length === 0) {
+    deliveryError.textContent = "納品するファイルを選択してください";
+    return;
+  }
 
- // 納品完了
- deliveryError.textContent = "";
- alert(chatData[currentUser].name + "さんへ成果物を納品しました");
-
- // 入力内容を戻す
- deliveryFile.value = "";
- deliveryComment.value = "";
- deliveryFileName.textContent = "ファイルが選択されていません";
-
- // モーダルを閉じる
- deliveryModal.style.display = "none";
-});
-
-// 納品モーダルの外側で閉じる
-deliveryModal.addEventListener("click", function (event) {
- if (event.target === deliveryModal) {
-  deliveryModal.style.display = "none";
   deliveryError.textContent = "";
- }
+
+  // 納品完了
+  const comment = deliveryComment.value.trim();
+  const message = chatData[currentUser].name + "さんへ成果物を納品しました";
+
+  showToast(comment ? message + "\nコメント: " + comment : message);
+
+  // 入力内容を戻す
+  deliveryFile.value = "";
+  deliveryComment.value = "";
+  deliveryFileName.textContent = "ファイルが選択されていません";
+
+  // モーダルを閉じる
+  deliveryModal.style.display = "none";
 });
 
 // 画面共有
