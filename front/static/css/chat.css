@@ -848,3 +848,19 @@ main {
   opacity: 1;
   transform: translateY(0);
 }
+
+/* 画面共有中のボタン */
+.screen_button:disabled,
+#call_screen:disabled {
+    background: #d8e0e6;
+    color: #9aaab5;
+    border-color: #c5d0d8;
+    cursor: not-allowed;
+    opacity: 0.6;
+    transform: none;
+}
+
+.screen_button:disabled:hover,
+#call_screen:disabled:hover {
+    background: #d8e0e6;
+}
