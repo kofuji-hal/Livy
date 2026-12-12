@@ -1,3 +1,4 @@
+from contextlib import closing
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 import sqlite3
@@ -144,7 +145,7 @@ class LivyTest(unittest.TestCase):
         return res.location
 
     def expire(self, route):
-        with sqlite3.connect(self.app.config['DATABASE']) as db:
+        with closing(sqlite3.connect(self.app.config['DATABASE'])) as db, db:
             db.execute('UPDATE requests SET auction_deadline=? WHERE id=?',
                        ((datetime.now(timezone.utc)-timedelta(seconds=1)).isoformat(),int(route.rsplit('/',1)[1])))
 
@@ -184,14 +185,14 @@ class LivyTest(unittest.TestCase):
         contract=buyer.get('/api/contracts/'+str(win['contract_id'])).json
         self.assertEqual((contract['amount'],contract['bid_id']),(700,rows[1]['id']))
         self.assertEqual(self.post(teachers[3],'/api'+route+'/bids',{'amount':100}).status_code,409)
-        with sqlite3.connect(self.app.config['DATABASE']) as db:
+        with closing(sqlite3.connect(self.app.config['DATABASE'])) as db, db:
             self.assertEqual(db.execute('SELECT count(*) FROM contracts').fetchone()[0],1)
 
     @unittest.skipIf(sqlite3.sqlite_version_info < (3,35), "SQLite cannot synthesize the old schema")
     def test_existing_database_keeps_requests_after_schema_upgrade(self):
         buyer=self.user('existing@example.test','01')
         rid=self.item(buyer)
-        with sqlite3.connect(self.app.config['DATABASE']) as db:
+        with closing(sqlite3.connect(self.app.config['DATABASE'])) as db, db:
             db.execute('DROP INDEX request_auction_deadline')
             db.execute('ALTER TABLE requests DROP COLUMN auction_deadline')
         migrated=create_app({'TESTING':True,'DATABASE':self.app.config['DATABASE']})
@@ -221,7 +222,7 @@ class LivyTest(unittest.TestCase):
         try:
             finish=monotonic()+6
             while True:
-                with sqlite3.connect(self.app.config['DATABASE']) as db:
+                with closing(sqlite3.connect(self.app.config['DATABASE'])) as db, db:
                     winner=db.execute('SELECT bid_id FROM contracts').fetchone()
                 if winner or monotonic()>=finish:
                     break
