@@ -374,6 +374,11 @@ document.addEventListener("DOMContentLoaded", function () {
       /* 購入確定確認 */
       if (modalStep === "purchase") {
 
+        /*
+         バックエンドへ決済情報を送信し、決済処理・DB保存を実行する
+         サーバー側の処理が成功した場合のみ、次のモーダルへ進む
+        */
+
         modalStep = "chat";
 
         decisionModalTitle.textContent =
