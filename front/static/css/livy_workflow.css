@@ -140,3 +140,12 @@ body.livy-workflow {
         width: 100%;
     }
 }
+
+.workflow-detail {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+[data-auction-controls][hidden] {
+    display: none;
+}
