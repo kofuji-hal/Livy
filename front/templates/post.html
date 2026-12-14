@@ -11,7 +11,6 @@
 
     <!-- js -->
     <script src="../static/js/common.js" defer></script>
-    <script src="../static/js/post.js" defer></script>
 
     <!-- font awesome -->
     <link href="https://use.fontawesome.com/releases/v6.7.2/css/all.css" rel="stylesheet">
@@ -40,7 +39,7 @@
 
     <main>
 
-      <form class="postForm">
+      <form class="postForm" action="/post" method="POST" enctype="multipart/form-data">
         <div id="content">
 
         <section class="postArea">
@@ -48,13 +47,13 @@
           <!-- タイトル -->
           <div class="postFormGroup">
             <!-- <label for="postTitle">タイトル</label> -->
-            <input type="text" id="postTitle" name="postTitle" placeholder="タイトルを入力" maxlength="100" class="shippori-mincho-regular">
+            <input type="text" id="postTitle" name="title" placeholder="タイトルを入力" maxlength="100" class="shippori-mincho-regular">
           </div>
 
           <!-- 本文 -->
           <div class="postFormGroup">
             <!-- <label for="postText">本文</label> -->
-            <textarea id="postText" name="postText" placeholder="本文を入力" class="shippori-mincho-regular"></textarea>
+            <textarea id="postText" name="detail" placeholder="本文を入力" class="shippori-mincho-regular"></textarea>
           </div>
 
           <div class="postConditions">
@@ -73,9 +72,9 @@
 
               <!-- アコーディオンメニュー -->
               <div class="accordionPanel" id="tagAccordionPanel" hidden>
-                <button type="button" class="tag shippori-mincho-regular" aria-pressed="false">カテゴリ名</button>
-                <button type="button" class="tag shippori-mincho-regular" aria-pressed="false">カテゴリ名</button>
-                <button type="button" class="tag shippori-mincho-regular" aria-pressed="false">カテゴリ名</button>
+                <button type="button" name="category_id" class="tag shippori-mincho-regular" aria-pressed="false">カテゴリ名</button>
+                <button type="button" name="category_id" class="tag shippori-mincho-regular" aria-pressed="false">カテゴリ名</button>
+                <button type="button" name="category_id" class="tag shippori-mincho-regular" aria-pressed="false">カテゴリ名</button>
               </div>
 
             </div>
@@ -83,13 +82,13 @@
             <div class="conditionRight">
               <!-- 入札上限 -->
               <div class="postFormGroup">
-                <input type="number" id="payment" name="payment" min="500" step="1" placeholder="入札上限（500円以上）" class="shippori-mincho-regular">
+                <input type="number" id="payment" name="budget" min="500" step="1" placeholder="入札上限（500円以上）" class="shippori-mincho-regular">
               </div>
 
               <!-- 納期期日 -->
               <div class="postFormGroup">
                 <label for="day">納期選択</label>
-                <input type="date" id="day" name="day" class="shippori-mincho-regular">
+                <input type="date" id="day" name="deadline" class="shippori-mincho-regular">
               </div>
             </div>
 
@@ -109,7 +108,7 @@
 
         </div>
         <!-- 投稿完了後、index.htmlに遷移 -->
-        <button type="button" class="submitPostBtn shippori-mincho-regular">投稿する</button>
+        <button type="submit" class="submitPostBtn shippori-mincho-regular">投稿する</button>
       </form>
 
     </main>
