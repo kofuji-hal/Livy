@@ -87,6 +87,7 @@ class LivyTest(unittest.TestCase):
         self.assertEqual(self.form(teacher,detail+'/bids',{'amount':'1201'}).status_code,400)
         self.assertEqual(self.form(teacher,detail+'/bids',{'amount':'800'}).status_code,303)
         bids=buyer.get('/api'+detail+'/bids').json
+        self.assertEqual(bids[0]['teacher_id'],teacher.get('/api/session').json['user_id'])
         self.assertEqual(outsider.get('/api'+detail+'/bids').json,[])
         self.assertEqual(self.form(teacher,detail+'/accept',{'bid_id':bids[0]['id']}).status_code,403)
         accepted=self.form(buyer,detail+'/accept',{'bid_id':bids[0]['id']})
@@ -167,6 +168,11 @@ class LivyTest(unittest.TestCase):
         route=self.timed_item(buyer)
         rows=[self.post(c,'/api'+route+'/bids',{'amount':p}).json
               for c,p in zip(teachers,[1000,700,700])]
+        listing='/api'+route+'/bids'
+        expected=[{key:row[key] for key in ('id','amount','state')} for row in rows]
+        self.assertEqual(buyer.get(listing).json,expected)
+        self.assertEqual(teachers[0].get(listing).json,expected[:1])
+        self.assertEqual(teachers[3].get(listing).json,[])
         data=teachers[3].get(route+'/auction').json
         self.assertEqual([b['id'] for b in data['bids']],[rows[i]['id'] for i in [1,2,0]])
         self.assertTrue(all('teacher_id' not in b for b in data['bids']))
@@ -184,6 +190,9 @@ class LivyTest(unittest.TestCase):
         self.assertIsNone(loss['contract_id'])
         contract=buyer.get('/api/contracts/'+str(win['contract_id'])).json
         self.assertEqual((contract['amount'],contract['bid_id']),(700,rows[1]['id']))
+        self.assertEqual(contract['teacher_id'],teachers[1].get('/api/session').json['user_id'])
+        self.assertEqual(buyer.get(listing).json,
+                         [dict(b,state=s) for b,s in zip(expected,('03','02','03'))])
         self.assertEqual(self.post(teachers[3],'/api'+route+'/bids',{'amount':100}).status_code,409)
         with closing(sqlite3.connect(self.app.config['DATABASE'])) as db, db:
             self.assertEqual(db.execute('SELECT count(*) FROM contracts').fetchone()[0],1)

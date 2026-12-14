@@ -151,8 +151,12 @@ class Store:
                         db.execute("UPDATE bids SET state='04' WHERE request_id=? AND state='01'", (rid,))
                     return 200, self.one(db, 'SELECT * FROM requests WHERE id=?',rid)
                 if action == 'bids' and method == 'GET':
-                    rows=db.execute('SELECT * FROM bids WHERE request_id=? AND (teacher_id=? OR ?=1) ORDER BY id',
-                                    (rid,actor,int(owner)))
+                    if req['auction_deadline'] is not None:
+                        rows=db.execute('SELECT id,amount,state FROM bids WHERE request_id=? AND (teacher_id=? OR ?=1) ORDER BY id',
+                                        (rid,actor,int(owner)))
+                    else:
+                        rows=db.execute('SELECT * FROM bids WHERE request_id=? AND (teacher_id=? OR ?=1) ORDER BY id',
+                                        (rid,actor,int(owner)))
                     return 200,[dict(x) for x in rows]
                 if action == 'bids' and method == 'POST':
                     require(role=='02' and not owner,403,'先生のみ入札できます')
