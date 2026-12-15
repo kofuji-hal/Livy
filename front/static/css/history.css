@@ -1,0 +1,506 @@
+@charset "utf-8";
+
+
+/* 全体 */
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    background: linear-gradient(135deg, #edf8fc, #dceefa, #f4faff);
+    color: #405f78;
+    font-family: "Shippori Mincho", serif;
+    line-height: 1.8;
+    letter-spacing: 0.04em;
+}
+
+button {
+    color: inherit;
+    font-family: inherit;
+    cursor: pointer;
+}
+
+
+/* メイン */
+.history_main {
+    width: 100%;
+    min-height: 100vh;
+    padding: 30px;
+}
+
+
+/* 戻るボタン */
+.back_button {
+    width: 55px;
+    height: 45px;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid #a8c8df;
+    border-radius: 25px;
+    background: rgba(255, 255, 255, 0.85);
+    color: #527d9d;
+    font-size: 1.4rem;
+    text-decoration: none;
+    transition: 0.3s;
+}
+
+.back_button:hover {
+    background: #dceefa;
+}
+
+
+/* 取引履歴 */
+.history_section {
+    width: 100%;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 40px;
+    border: 1px solid rgba(255, 255, 255, 0.8);
+    border-radius: 25px;
+    background: rgba(255, 255, 255, 0.65);
+    box-shadow: 0 5px 20px rgba(90, 135, 165, 0.1);
+    backdrop-filter: blur(8px);
+}
+
+
+/* 見出し */
+.history_heading {
+    margin-bottom: 35px;
+    text-align: center;
+}
+
+.section_subtitle {
+    margin: 0;
+    color: #8baec6;
+    font-size: 0.8rem;
+    letter-spacing: 0.2em;
+}
+
+.history_heading h1 {
+    margin: 5px 0 10px;
+    color: #527d9d;
+    font-size: 2rem;
+}
+
+.history_description {
+    margin: 0;
+    color: #7899b1;
+    font-size: 0.9rem;
+}
+
+
+/* 取引切り替え */
+.history_tabs {
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+    margin-bottom: 30px;
+}
+
+.history_tab {
+    min-width: 180px;
+    padding: 12px 25px;
+    border: 1px solid #c4dceb;
+    border-radius: 25px;
+    background: #ffffff;
+    color: #527d9d;
+    font-size: 0.95rem;
+    transition: 0.3s;
+}
+
+.history_tab:hover {
+    background: #eaf5fc;
+}
+
+.history_tab.active {
+    border-color: #9fc5e1;
+    background: #a9cce5;
+    color: #ffffff;
+    font-weight: 600;
+}
+
+
+/* 取引一覧 */
+.history_content {
+    display: none;
+}
+
+.history_content.active {
+    display: block;
+}
+
+
+/* 取引カード */
+.history_card {
+    margin-bottom: 25px;
+    padding: 25px 30px;
+    border: 1px solid #d5e8f4;
+    border-radius: 20px;
+    background: #ffffff;
+    box-shadow: 0 4px 15px rgba(90, 135, 165, 0.08);
+    transition: 0.3s;
+}
+
+.history_card:hover {
+    box-shadow: 0 6px 20px rgba(90, 135, 165, 0.15);
+}
+
+
+/* カード上部 */
+.history_card_header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 15px;
+}
+
+
+/* 依頼・解決 */
+.history_category {
+    padding: 4px 15px;
+    border-radius: 20px;
+    background: #e5f3fc;
+    color: #527d9d;
+    font-size: 0.8rem;
+}
+
+
+/* 取引状況 */
+.history_status {
+    padding: 5px 15px;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+.history_status.completed {
+    background: #e1f2e8;
+    color: #4c9570;
+}
+
+.history_status.progress {
+    background: #fff3ce;
+    color: #a18439;
+}
+
+.history_status.delivered {
+    background: #e2edfa;
+    color: #648db5;
+}
+
+
+/* 取引タイトル */
+.history_title {
+    margin: 0 0 20px;
+    color: #527d9d;
+    font-size: 1.2rem;
+}
+
+
+/* 取引情報 */
+.history_information {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 15px 0;
+    border-top: 1px solid #edf3f7;
+    border-bottom: 1px solid #edf3f7;
+}
+
+.history_information p {
+    margin: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+}
+
+.history_information span {
+    color: #8ba5b8;
+    font-size: 0.9rem;
+}
+
+.history_information strong {
+    color: #526f86;
+    font-size: 0.95rem;
+    text-align: right;
+}
+
+
+/* カード下部 */
+.history_card_footer {
+    margin-top: 20px;
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+}
+
+
+/* 詳細ボタン */
+.history_detail_button {
+    padding: 9px 22px;
+    border: 1px solid #c4dceb;
+    border-radius: 20px;
+    background: #ffffff;
+    color: #527d9d;
+    transition: 0.3s;
+}
+
+.history_detail_button:hover {
+    background: #edf5fa;
+}
+
+
+/* 評価ボタン */
+.review_button {
+    padding: 9px 22px;
+    border: 1px solid #9fc5e1;
+    border-radius: 20px;
+    background: #a9cce5;
+    color: #ffffff;
+    font-weight: 600;
+    transition: 0.3s;
+}
+
+.review_button:hover {
+    background: #8fbad8;
+}
+
+
+/* 評価済み */
+.review_button:disabled {
+    border-color: #d5e8f4;
+    background: #e7edf1;
+    color: #91a6b5;
+    cursor: default;
+}
+
+
+/* モーダル共通 */
+#history_modal,
+#review_modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(64, 95, 120, 0.35);
+    z-index: 1000;
+}
+
+
+/* モーダル内容 */
+.history_modal_content,
+.review_content {
+    width: 100%;
+    max-width: 500px;
+    max-height: 90vh;
+    padding: 30px;
+    overflow-y: auto;
+    border: 1px solid #d5e8f4;
+    border-radius: 20px;
+    background: #ffffff;
+    box-shadow: 0 8px 25px rgba(64, 95, 120, 0.18);
+}
+
+
+/* モーダルタイトル */
+.history_modal_content h2,
+.review_content h2 {
+    margin: 0 0 20px;
+    color: #527d9d;
+    text-align: center;
+}
+
+
+/* 取引詳細 */
+.history_detail {
+    margin-bottom: 25px;
+}
+
+.history_detail p {
+    margin: 0;
+    padding: 12px 0;
+    display: flex;
+    justify-content: space-between;
+    gap: 15px;
+    border-bottom: 1px solid #edf3f7;
+}
+
+.history_detail span {
+    color: #8ba5b8;
+    font-size: 0.9rem;
+}
+
+.history_detail strong {
+    color: #526f86;
+    font-size: 0.9rem;
+    text-align: right;
+}
+
+
+/* 詳細モーダルボタン */
+.history_modal_buttons {
+    display: flex;
+    justify-content: flex-end;
+}
+
+#history_close {
+    padding: 10px 25px;
+    border: 1px solid #c4dceb;
+    border-radius: 20px;
+    background: #ffffff;
+    transition: 0.3s;
+}
+
+#history_close:hover {
+    background: #edf5fa;
+}
+
+
+/* 評価説明 */
+.review_description {
+    margin: 0 0 25px;
+    color: #7899b1;
+    text-align: center;
+    font-size: 0.9rem;
+}
+
+
+/* 評価入力項目 */
+.review_item {
+    margin-bottom: 25px;
+}
+
+.review_item label {
+    display: block;
+    margin-bottom: 10px;
+    color: #527d9d;
+    font-weight: 600;
+}
+
+
+/* 星評価 */
+.review_stars {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+}
+
+.review_star {
+    padding: 0;
+    border: none;
+    background: none;
+    color: #d3dce3;
+    font-size: 2.5rem;
+    line-height: 1.3;
+    transition: 0.2s;
+}
+
+.review_star:hover,
+.review_star.active {
+    color: #f2c75c;
+}
+
+#review_rating_text {
+    margin: 10px 0 0;
+    color: #8ba5b8;
+    text-align: center;
+    font-size: 0.85rem;
+}
+
+
+/* 評価コメント */
+#review_comment {
+    width: 100%;
+    height: 120px;
+    padding: 12px;
+    border: 1px solid #c4dceb;
+    border-radius: 10px;
+    outline: none;
+    resize: vertical;
+    color: #526f86;
+    font-family: "Shippori Mincho", serif;
+    font-size: 0.9rem;
+}
+
+#review_comment:focus {
+    border-color: #8ebbd8;
+}
+
+
+/* エラーメッセージ */
+#review_error {
+    min-height: 22px;
+    margin: 0 0 15px;
+    color: #d66b6b;
+    font-size: 0.85rem;
+}
+
+
+/* 評価ボタン */
+.review_buttons {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+}
+
+#review_cancel {
+    padding: 10px 20px;
+    border: 1px solid #c4dceb;
+    border-radius: 20px;
+    background: #ffffff;
+}
+
+#review_cancel:hover {
+    background: #edf5fa;
+}
+
+#review_submit {
+    padding: 10px 25px;
+    border: 1px solid #9fc5e1;
+    border-radius: 20px;
+    background: #a9cce5;
+    color: #ffffff;
+    font-weight: 600;
+}
+
+#review_submit:hover {
+    background: #8fbad8;
+}
+
+
+/* トースト通知 */
+#toast {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    max-width: calc(100% - 40px);
+    padding: 15px 25px;
+    border-radius: 12px;
+    background: #527d9d;
+    color: #ffffff;
+    font-size: 0.9rem;
+    box-shadow: 0 4px 15px rgba(64, 95, 120, 0.2);
+    opacity: 0;
+    transform: translateY(-20px);
+    transition: 0.3s;
+    pointer-events: none;
+    z-index: 2000;
+}
+
+#toast.show {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+
