@@ -60,7 +60,7 @@
             <input type="number" name="max_budget" aria-label="最高予算" placeholder="最高予算（円）" min="1" value="{{ filters.get('max_budget','') }}">
             {% if filters.get('mine')=='1' %}<input type="hidden" name="mine" value="1">{% endif %}
             <button>検索</button></form>
-            {% for item in items %}<article class="workflow-card"><h2><a href="{{ url_for('request_detail',rid=item.id) }}">{{ item.title }}</a></h2><p>{{ item.detail }}</p><p>上限 {{ '{:,}'.format(item.budget) }} 円 / {{ {'01':'募集中','02':'先生決定','03':'対応中','04':'完了','05':'取消'}.get(item.status) }}</p></article>
+            {% for item in items %}<article class="workflow-card"><h2><a href="{{ url_for('request_detail',rid=item.id) }}">{{ item.title }}</a></h2><p class="workflow-detail">{{ item.detail }}</p><p>上限 {{ '{:,}'.format(item.budget) }} 円 / {{ {'01':'募集中','02':'先生決定','03':'対応中','04':'完了','05':'取消'}.get(item.status) }}</p></article>
             {% else %}<p>該当する案件はありません。</p>{% endfor %}
             <nav class="workflow-menu" aria-label="ページ">{% if prev_url %}<a href="{{ prev_url }}">前へ</a>{% endif %}{% if next_url %}<a href="{{ next_url }}">次へ</a>{% endif %}</nav>
         {% elif mode == 'post' %}
@@ -69,22 +69,42 @@
             <label>タイトル <input name="title" maxlength="20" value="{{ item.title if item else '' }}" required></label>
             <label>カテゴリ <select name="category_id"><option value="">未選択</option>{% for c in categories %}<option value="{{ c.id }}" {% if item and item.category_id == c.id %}selected{% endif %}>{{ c.label }}</option>{% endfor %}</select></label>
             <label>タグ <input name="tag" maxlength="20" value="{{ item.tag if item else '' }}"></label>
-            <label>詳しい内容 <textarea name="detail" maxlength="100" required>{{ item.detail if item else '' }}</textarea></label>
+            <label>詳しい内容 <textarea name="detail" required>{{ item.detail if item else '' }}</textarea></label>
             <label>上限価格（円） <input name="budget" type="number" min="1" max="100000000" value="{{ item.budget if item else '' }}" required></label>
             <label>納期（日本時間） <input name="deadline" type="datetime-local" value="{{ item.local_deadline if item else '' }}" required></label>
+            {% if not item or item.auction_deadline %}
+            <label>入札締切（日本時間） <input name="auction_deadline" type="datetime-local" value="{{ item.local_auction_deadline if item else '' }}" required></label>
+            <p>締切後、最安値の入札を採用します。同額の場合は先に入札した方が落札します。</p>
+            {% endif %}
             <button>{{ '保存' if item else '投稿する' }}</button></form>
         {% elif mode == 'detail' %}
             <h1>{{ item.title }}</h1>
-            <article class="workflow-card"><p>{{ item.detail }}</p><p>タグ: {{ item.tag or 'なし' }} / 上限 {{ '{:,}'.format(item.budget) }} 円</p><p>納期（日本時間）: {{ display_deadline(item.deadline) }} / {{ {'01':'募集中','02':'先生決定','03':'対応中','04':'完了','05':'取消'}.get(item.status) }}</p></article>
+            <article class="workflow-card"><p class="workflow-detail">{{ item.detail }}</p><p>タグ: {{ item.tag or 'なし' }} / 上限 {{ '{:,}'.format(item.budget) }} 円</p><p>納期（日本時間）: {{ display_deadline(item.deadline) }} / {{ {'01':'募集中','02':'先生決定','03':'対応中','04':'完了','05':'取消'}.get(item.status) }}</p></article>
+            {% if auction %}
+            <section class="workflow-card" id="auction" data-url="{{ url_for('auction_status',rid=item.id) }}">
+                <h2>入札状況</h2>
+                <p>入札締切（日本時間）: {{ display_deadline(auction.deadline) }}</p>
+                <p id="auction-timer"></p>
+                <p id="auction-status" role="status">{{ '入札受付中' if auction.status=='01' else '受付終了' }}</p>
+                <ul id="auction-bids">{% for b in auction.bids %}
+                    <li>入札 #{{ b.id }}：{{ '{:,}'.format(b.amount) }} 円{% if b.own %}（あなたの入札）{% endif %}</li>
+                {% endfor %}</ul>
+                <a id="auction-contract" {% if auction.contract_id %}href="{{ url_for('contract_page',cid=auction.contract_id) }}"{% else %}hidden{% endif %}>契約を確認</a>
+                <script type="application/json" id="auction-initial">{{ auction | tojson }}</script>
+                <script defer src="{{ url_for('static',filename='js/livy_auction.js') }}"></script>
+            </section>
+            {% endif %}
             {% if item.status=='01' and session.get('uid')==item.owner_id %}
+            <div data-auction-controls>
             {% if not bids %}<a href="{{ url_for('edit_form',rid=item.id) }}">依頼を編集</a>{% endif %}
             <form method="post" action="{{ url_for('request_action',rid=item.id,action='cancel') }}">{{ token() }}<button>募集を取り消す</button></form>
+            </div>
             {% elif item.status=='01' and role=='02' and not bids %}
-            <form method="post" class="workflow-card workflow-form" action="{{ url_for('request_action',rid=item.id,action='bids') }}">{{ token() }}
+            <form data-auction-controls method="post" class="workflow-card workflow-form" action="{{ url_for('request_action',rid=item.id,action='bids') }}">{{ token() }}
             <label>提案金額（円） <input type="number" name="amount" min="1" max="{{ item.budget }}" required></label>
             <button>入札する</button></form>
             {% endif %}
-            {% if bids %}<h2>入札</h2><ul>{% for b in bids %}<li>入札 #{{ b.id }}：{{ '{:,}'.format(b.amount) }} 円 / {{ {'01':'入札中','02':'落札','03':'落選','04':'取消'}.get(b.state) }}
+            {% if bids and not auction %}<h2>入札</h2><ul>{% for b in bids %}<li>入札 #{{ b.id }}：{{ '{:,}'.format(b.amount) }} 円 / {{ {'01':'入札中','02':'落札','03':'落選','04':'取消'}.get(b.state) }}
             {% if item.status=='01' and b.state=='01' and session.get('uid')==item.owner_id %}
             <form method="post" action="{{ url_for('request_action',rid=item.id,action='accept') }}">{{ token() }}<input type="hidden" name="bid_id" value="{{ b.id }}"><button>この入札を採用</button></form>
             {% endif %}</li>{% endfor %}</ul>{% endif %}
