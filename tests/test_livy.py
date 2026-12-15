@@ -70,23 +70,34 @@ class LivyTest(unittest.TestCase):
 
         guest_home=self.guest.get('/').get_data(as_text=True)
         self.assertIn('href="/search"',guest_home)
-        self.assertIn('href="/login" class="shippori-mincho-regular">SOS投稿</a>',guest_home)
+        self.assertIn('href="/login?next=/post" class="shippori-mincho-regular">SOS投稿</a>',guest_home)
         self.assertNotIn('href="/contracts"',guest_home)
+        self.assertIn('class="postBtn"',guest_home)
 
         buyer_home=buyer.get('/').get_data(as_text=True)
         self.assertIn('href="/post"',buyer_home)
         self.assertIn('href="/contracts"',buyer_home)
         self.assertNotIn('href="/signup"',buyer_home)
+        self.assertIn('class="postBtn"',buyer_home)
 
         teacher_home=teacher.get('/').get_data(as_text=True)
         self.assertIn('href="/contracts"',teacher_home)
         self.assertNotIn('href="/post"',teacher_home)
         self.assertNotIn('href="/signup"',teacher_home)
+        self.assertNotIn('class="postBtn"',teacher_home)
 
         response=self.guest.get('/post')
         self.assertEqual(response.status_code,303)
-        self.assertEqual(response.location,'/login')
-        self.assertIn('ログイン',self.guest.get(response.location).get_data(as_text=True))
+        self.assertEqual(response.location,'/login?next=/post')
+        login_page=self.guest.get(response.location).get_data(as_text=True)
+        self.assertIn('投稿するにはログインしてください',login_page)
+        self.assertIn('name="next" value="/post"',login_page)
+
+        self.form(buyer,'/logout')
+        logged_in=self.form(buyer,'/login',{'email':'buyer@example.test',
+                              'password':'fake password 12','next':'/post'})
+        self.assertEqual(logged_in.status_code,303)
+        self.assertEqual(logged_in.location,'/post')
 
     def test_workflow_uses_shared_livy_assets(self):
         page = self.guest.get('/login').get_data(as_text=True)

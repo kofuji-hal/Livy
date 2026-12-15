@@ -43,8 +43,10 @@
         {% macro token() %}<input type="hidden" name="_csrf" value="{{ csrf() }}">{% endmacro %}
         {% if mode in ['signup','login'] %}
             <h1>{{ '会員登録' if mode == 'signup' else 'ログイン' }}</h1>
+            {% if login_message %}<p>{{ login_message }}</p>{% endif %}
             <form method="post" class="workflow-card workflow-form">
             {{ token() }}
+            {% if next_page %}<input type="hidden" name="next" value="{{ next_page }}">{% endif %}
             <label>メールアドレス <input name="email" type="email" autocomplete="username" maxlength="254" required></label>
             <label>パスワード <input name="password" type="password" autocomplete="{{ 'new-password' if mode == 'signup' else 'current-password' }}" maxlength="128" {% if mode == 'signup' %}minlength="12"{% endif %} required></label>
             {% if mode == 'signup' %}

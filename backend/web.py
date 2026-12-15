@@ -118,8 +118,11 @@ def create_app(config=None):
     def account():
         signup=request.path=='/signup'
         mode='signup' if signup else 'login'
+        next_page=request.args.get('next') if request.method=='GET' else request.form.get('next')
+        next_page='/post' if not signup and next_page=='/post' else None
         if request.method=='GET':
-            return render_template('livy_workflow.html',mode=mode)
+            return render_template('livy_workflow.html',mode=mode,next_page=next_page,
+                                   login_message='投稿するにはログインしてください' if next_page else None)
         email=request.form.get('email','').strip().lower()
         password=request.form.get('password','')
         require(len(email)<=254 and bool(re.fullmatch(r'[^\s@]+@[^\s@]+\.[^\s@]+',email))
@@ -137,14 +140,15 @@ def create_app(config=None):
                 raise ApiError(409,'アカウントを作成できません。既存の方はログインしてください') from None
         else:
             with store.db() as db:
-                row=db.execute('SELECT id,password_hash FROM users WHERE email=?',(email,)).fetchone()
+                row=db.execute('SELECT id,password_hash,role FROM users WHERE email=?',(email,)).fetchone()
             valid=check_password_hash(row['password_hash'] if row else dummy_hash,password)
             require(row is not None and valid,401,'メールアドレスまたはパスワードが違います')
             uid=row['id']
+            role=row['role']
         session.clear()
         session['uid']=uid
         session.permanent=True
-        return redirect(url_for('search'),303)
+        return redirect(url_for('post_form') if next_page and role=='01' else url_for('search'),303)
 
     @app.post('/logout')
     def logout():
@@ -176,7 +180,7 @@ def create_app(config=None):
     @app.route('/post',methods=['GET','POST'])
     def post_form():
         if request.method=='GET' and actor() is None:
-            return redirect(url_for('account'),303)
+            return redirect(url_for('account',next='/post'),303)
         login_required()
         if request.method=='POST':
             _, out=store.run(actor(),'POST','/api/requests',{},create_or_edit_fields())
