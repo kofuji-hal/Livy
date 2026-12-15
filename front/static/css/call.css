@@ -1,0 +1,174 @@
+/* 通話画面 */
+#call {
+ display: none;
+ position: absolute;
+ inset: 0;
+ z-index: 10;
+ flex-direction: column;
+ background: #e5f3fc;
+}
+
+
+/* 通話ヘッダー */
+.call_header {
+ height: 65px;
+ flex-shrink: 0;
+ display: flex;
+ align-items: center;
+ gap: 20px;
+ padding: 0 25px;
+ background: #f8fcff;
+ border-bottom: 1px solid #c5dff0;
+}
+
+.call_header h3 {
+ margin: 0;
+ color: #507d9e;
+ font-size: 18px;
+}
+
+#call_minimize {
+ width: 40px;
+ height: 40px;
+ border: none;
+ border-radius: 50%;
+ background: #e1f0fa;
+ color: #507d9e;
+ font-size: 20px;
+ cursor: pointer;
+}
+
+
+/* 通話相手 */
+.call_display {
+ flex: 1;
+ min-height: 0;
+ display: flex;
+ align-items: center;
+ justify-content: center;
+ padding: 25px;
+}
+
+.call_user {
+ width: 100%;
+ max-width: 650px;
+ height: 100%;
+ max-height: 450px;
+ display: flex;
+ flex-direction: column;
+ align-items: center;
+ justify-content: center;
+ gap: 20px;
+ background: #f8fcff;
+ border-radius: 25px;
+ box-shadow: 0 5px 25px rgba(100, 160, 200, 0.12);
+}
+
+.call_icon {
+ width: 110px;
+ height: 110px;
+ display: flex;
+ align-items: center;
+ justify-content: center;
+ border-radius: 50%;
+ background: #d8eaf7;
+ border: 4px solid white;
+ color: #8eb8d5;
+ font-size: 45px;
+}
+
+.call_user p {
+ margin: 0;
+ color: #507d9e;
+ font-size: 18px;
+}
+
+
+/* 通話操作 */
+.call_footer {
+ display: flex;
+ align-items: center;
+ justify-content: center;
+ gap: 15px;
+ margin: 15px auto 25px;
+ padding: 12px 20px;
+ background: white;
+ border-radius: 20px;
+ box-shadow: 0 5px 20px rgba(100, 160, 200, 0.12);
+}
+
+.call_footer button {
+ width: 55px;
+ height: 55px;
+ border: none;
+ border-radius: 15px;
+ background: #e1f0fa;
+ color: #507d9e;
+ font-size: 20px;
+ cursor: pointer;
+}
+
+.call_footer button:hover {
+ background: #c8e2f4;
+}
+
+#call_end {
+ background: #e87882;
+ color: white;
+}
+
+
+/* 縮小した通話バー */
+#call_mini {
+ display: none;
+ width: 100%;
+ height: 30px;
+ min-height: 30px;
+ flex-shrink: 0;
+ align-items: center;
+ background: #c8e2f4;
+ border-top: 1px solid #b4d3e9;
+}
+
+#call_mini button {
+ height: 100%;
+ border: none;
+ background: none;
+ color: #507d9e;
+ cursor: pointer;
+}
+
+#call_expand {
+ flex: 1;
+ display: flex;
+ align-items: center;
+ gap: 10px;
+ padding-left: 15px;
+ text-align: left;
+ font-size: 13px;
+}
+
+#mini_mic,
+#mini_end {
+ width: 40px;
+}
+
+#mini_end {
+ color: #d85c68 !important;
+}
+
+
+/* 通話画面表示 */
+.chat_window.call_active #call {
+ display: flex;
+}
+
+
+/* 通話画面縮小 */
+.chat_window.call_minimized #call {
+ display: none;
+}
+
+.chat_window.call_minimized #call_mini {
+ display: flex;
+}

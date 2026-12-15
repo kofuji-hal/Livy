@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>チャット</title>
+
+    <!-- fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho&display=swap" rel="stylesheet">
+
+    <!-- font awesome -->
+    <link href="https://use.fontawesome.com/releases/v6.7.2/css/all.css" rel="stylesheet">
+
+    <!-- css -->
+    <link rel="stylesheet" href="../static/css/chat.css">
+    <link rel="stylesheet" href="../static/css/call.css">
+
+    <!-- JavaScript -->
+    <script src="../static/js/chat.js" defer></script>
+    <script src="../static/js/call.js" defer></script>
+</head>
+
+<body>
+
+    <!-- メイン -->
+    <main>
+
+        <!-- 戻るボタン -->
+        <button type="button" class="back_button">←</button>
+
+        <!-- チャット全体 -->
+        <div id="chat_field">
+
+            <!-- チャットリスト -->
+            <div class="chat_list">
+
+                <!-- チャット相手1 -->
+                <div class="chat_item active" data-user="user1">
+                    <img src="../static/images/default_user.png"
+                         alt="プロフィール画像" class="chat_avatar">
+                    <span class="chat_name">相手A</span>
+                </div>
+
+                <!-- チャット相手2 -->
+                <div class="chat_item" data-user="user2">
+                    <img src="../static/images/default_user.png"
+                         alt="プロフィール画像" class="chat_avatar">
+                    <span class="chat_name">相手B</span>
+                </div>
+
+                <!-- チャット相手3 -->
+                <div class="chat_item" data-user="user3">
+                    <img src="../static/images/default_user.png"
+                         alt="プロフィール画像" class="chat_avatar">
+                    <span class="chat_name">相手C</span>
+                </div>
+
+            </div>
+
+            <!-- チャットウィンドウ -->
+            <div class="chat_window">
+
+                <!-- チャットヘッダー -->
+                <div class="chat_header">
+
+                    <!-- 相手情報 -->
+                    <div class="header_user">
+                        <img src="../static/images/default_user.png"
+                             alt="プロフィール画像" class="header_avatar">
+
+                        <span class="header_name">相手A</span>
+                    </div>
+
+                    <!-- 納品ボタン -->
+                    <button type="button" id="delivery_button">納品</button>
+
+                    <!-- 通話・画面共有 -->
+                    <div class="header_buttons">
+                        <button type="button" class="call_button" title="通話">☎</button>
+                        <button type="button" class="screen_button" title="画面共有">▣</button>
+                    </div>
+
+                </div>
+
+                <!-- メッセージ表示部分 -->
+                <div class="room">
+                    <ul id="message_list"></ul>
+                </div>
+
+                <!-- 添付ファイル確認 -->
+                <div id="attachment_preview">
+
+                    <!-- 画像プレビュー -->
+                    <img id="attachment_image" alt="添付画像">
+
+                    <!-- ファイル名 -->
+                    <span id="attachment_name"></span>
+
+                    <!-- 添付削除 -->
+                    <button type="button" id="attachment_remove">×</button>
+
+                </div>
+
+                <!-- メッセージ送信 -->
+                <div class="message_form">
+
+                    <!-- ファイル選択 -->
+                    <label for="chat_file" class="file_button">＋</label>
+                    <input type="file" id="chat_file">
+
+                    <!-- 画像選択 -->
+                    <label for="chat_image" class="image_button">画像</label>
+                    <input type="file" id="chat_image" accept="image/*">
+
+                    <!-- メッセージ入力 -->
+                    <input type="text" id="message_input" placeholder="チャット入力">
+
+                    <!-- 送信ボタン -->
+                    <button type="button" id="send_message">送信</button>
+
+                </div>
+
+                <!-- 縮小した通話バー -->
+                <div id="call_mini">
+
+                    <!-- 通話画面に戻る -->
+                    <button type="button" id="call_expand">
+                        <i class="fa-solid fa-angle-up"></i>
+                        <span id="mini_call_name">通話中</span>
+                    </button>
+
+                    <!-- マイク -->
+                    <button type="button" id="mini_mic" title="マイク">
+                        <i class="fa-solid fa-microphone"></i>
+                    </button>
+
+                    <!-- 通話終了 -->
+                    <button type="button" id="mini_end" title="通話終了">
+                        <i class="fa-solid fa-phone-slash"></i>
+                    </button>
+
+                </div>
+
+                <!-- 通話画面 -->
+                <section id="call">
+
+                    <!-- 通話ヘッダー -->
+                    <header class="call_header">
+
+                        <!-- 縮小ボタン -->
+                        <button type="button" id="call_minimize" title="縮小">
+                            <i class="fa-solid fa-angle-down"></i>
+                        </button>
+
+                        <h3>通話中</h3>
+
+                    </header>
+
+                    <!-- 通話相手 -->
+                    <div class="call_display">
+
+                        <div class="call_user">
+
+                            <div class="call_icon">
+                                <i class="fa-solid fa-user"></i>
+                            </div>
+
+                            <p id="call_user_name">ユーザー名</p>
+
+                        </div>
+
+                    </div>
+
+                    <!-- 通話操作 -->
+                    <div class="call_footer">
+
+                        <!-- カメラ -->
+                        <button type="button" id="call_camera" title="カメラ">
+                            <i class="fa-solid fa-video-slash"></i>
+                        </button>
+
+                        <!-- マイク -->
+                        <button type="button" id="call_mic" title="マイク">
+                            <i class="fa-solid fa-microphone"></i>
+                        </button>
+
+                        <!-- 画面共有 -->
+                        <button type="button" id="call_screen" title="画面共有">
+                            <i class="fa-solid fa-display"></i>
+                        </button>
+
+                        <!-- 通話終了 -->
+                        <button type="button" id="call_end" title="通話終了">
+                            <i class="fa-solid fa-phone-slash"></i>
+                        </button>
+
+                    </div>
+
+                </section>
+
+            </div>
+
+        </div>
+
+    </main>
+
+    <!-- トースト通知 -->
+    <div id="toast"></div>
+
+    <!-- 納品モーダル -->
+    <div id="delivery_modal">
+
+        <div class="delivery_content">
+
+            <!-- タイトル -->
+            <h2>成果物を納品</h2>
+            <p class="delivery_text">完成した成果物を提出してください。</p>
+
+            <!-- 納品ファイル -->
+            <div class="delivery_item">
+                <label for="delivery_file">納品ファイル</label>
+                <input type="file" id="delivery_file">
+                <p id="delivery_file_name">ファイルが選択されていません</p>
+            </div>
+
+            <!-- コメント -->
+            <div class="delivery_item">
+                <label for="delivery_comment">コメント</label>
+                <textarea id="delivery_comment" maxlength="500"
+                          placeholder="成果物について入力してください"></textarea>
+            </div>
+
+            <!-- エラーメッセージ -->
+            <p id="delivery_error"></p>
+
+            <!-- ボタン -->
+            <div class="delivery_buttons">
+                <button type="button" id="delivery_cancel">キャンセル</button>
+                <button type="button" id="delivery_submit">納品する</button>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- 画面共有モーダル -->
+    <div id="screen_modal">
+
+        <div class="screen_content">
+
+            <!-- タイトル -->
+            <h2>画面共有</h2>
+            <p class="screen_text">画面共有を開始しますか？</p>
+
+            <!-- ボタン -->
+            <div class="screen_buttons">
+                <button type="button" id="screen_cancel">キャンセル</button>
+                <button type="button" id="screen_start">共有する</button>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- 画面共有プレビュー -->
+    <div id="screen_preview">
+
+        <!-- プレビューヘッダー -->
+        <div class="preview_header">
+            <span>画面共有中</span>
+            <button type="button" id="screen_stop">共有を終了</button>
+        </div>
+
+        <!-- 共有映像 -->
+        <video id="screen_video" autoplay muted></video>
+
+    </div>
+
+</body>
+</html>
