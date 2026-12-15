@@ -96,7 +96,18 @@
         </div>
 
         <div class="navRight">
-          <button type="button" id="ac" class="shippori-mincho-regular">アカウントを作成/ログイン</button>
+          <button hidden type="button" id="ac" class="shippori-mincho-regular">アカウントを作成/ログイン</button><a href="/search" class="shippori-mincho-regular">案件検索</a>
+          {% if current_user_role == '01' %}
+          <a href="/post" class="shippori-mincho-regular">SOS投稿</a>
+          {% elif not current_user_role %}
+          <a href="{{ url_for('account',next='/post') }}" class="shippori-mincho-regular">SOS投稿</a>
+          {% endif %}
+          {% if current_user_role %}
+          <a href="/contracts" class="shippori-mincho-regular">契約一覧</a>
+          {% else %}
+          <a href="/signup" class="shippori-mincho-regular">会員登録</a>
+          <a href="/login" class="shippori-mincho-regular">ログイン</a>
+          {% endif %}
         </div>
 
       </div>
@@ -625,7 +636,7 @@
         
         <!-- post.htmlに遷移 -->
         <!-- 先生を選択しているときには非表示 -->
-        <button type="button" class="postBtn">+</button>
+        {% if current_user_role != '02' %}<button type="button" class="postBtn" onclick="window.location.href='{{ url_for('post_form') if current_user_role == '01' else url_for('account',next='/post') }}'">+</button>{% endif %}
 
       </section>
 
