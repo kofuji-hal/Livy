@@ -813,14 +813,16 @@ section#postList div.post{
   border: 1px solid rgba(255, 255, 255, 0.25);
 }
 
-/* .bidLeft img {
-  width: ;
-  height: ;
+/* 入札欄のユーザーアイコン */
+.bidLeft img,
+.bidRightTh img {
+  width: 30px;
+  height: 30px;
   border-radius: 50%;
   object-fit: cover;
-  margin-top: 12px;
+  flex-shrink: 0;
   cursor: pointer;
-} */
+}
 
 .bidPrice {
   background: #cce4ff;
@@ -1126,3 +1128,12 @@ section#postList div.post{
 .inputBid {
   border-radius: 14px;
 }
+
+
+
+
+
+
+
+
+
