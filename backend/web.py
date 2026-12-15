@@ -46,6 +46,17 @@ def create_app(config=None):
     def actor():
         return session.get('uid')
 
+    def actor_role():
+        if actor() is None:
+            return None
+        with store.db() as db:
+            row=db.execute('SELECT role FROM users WHERE id=?',(actor(),)).fetchone()
+        return row['role'] if row else None
+
+    @app.context_processor
+    def current_user():
+        return {'current_user_role':actor_role()}
+
     @app.before_request
     def protect_writes():
         if request.method not in {'GET','HEAD','OPTIONS'}:
@@ -164,6 +175,8 @@ def create_app(config=None):
 
     @app.route('/post',methods=['GET','POST'])
     def post_form():
+        if request.method=='GET' and actor() is None:
+            return redirect(url_for('account'),303)
         login_required()
         if request.method=='POST':
             _, out=store.run(actor(),'POST','/api/requests',{},create_or_edit_fields())

@@ -64,6 +64,30 @@ class LivyTest(unittest.TestCase):
         self.assertEqual(self.guest.get('/api/requests?mine=1').status_code,401)
         self.assertEqual(self.guest.get('/api/requests?min_budget=200&max_budget=100').status_code,400)
 
+    def test_navigation_follows_login_and_role(self):
+        buyer=self.user('buyer@example.test','01')
+        teacher=self.user('teacher@example.test','02')
+
+        guest_home=self.guest.get('/').get_data(as_text=True)
+        self.assertIn('href="/search"',guest_home)
+        self.assertIn('href="/login" class="shippori-mincho-regular">SOS投稿</a>',guest_home)
+        self.assertNotIn('href="/contracts"',guest_home)
+
+        buyer_home=buyer.get('/').get_data(as_text=True)
+        self.assertIn('href="/post"',buyer_home)
+        self.assertIn('href="/contracts"',buyer_home)
+        self.assertNotIn('href="/signup"',buyer_home)
+
+        teacher_home=teacher.get('/').get_data(as_text=True)
+        self.assertIn('href="/contracts"',teacher_home)
+        self.assertNotIn('href="/post"',teacher_home)
+        self.assertNotIn('href="/signup"',teacher_home)
+
+        response=self.guest.get('/post')
+        self.assertEqual(response.status_code,303)
+        self.assertEqual(response.location,'/login')
+        self.assertIn('ログイン',self.guest.get(response.location).get_data(as_text=True))
+
     def test_workflow_uses_shared_livy_assets(self):
         page = self.guest.get('/login').get_data(as_text=True)
         self.assertIn('shippori-mincho-regular', page)

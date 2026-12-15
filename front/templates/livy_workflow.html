@@ -22,9 +22,11 @@
         </a>
         <nav class="workflow-menu" aria-label="メイン">
             <a href="/search">案件を探す</a>
-            {% if session.get('uid') %}
+            {% if current_user_role == '01' %}
                 <a href="/search?mine=1">自分の依頼</a>
                 <a href="/post">SOS投稿</a>
+            {% endif %}
+            {% if current_user_role %}
                 <a href="/contracts">契約一覧</a>
                 <form method="post" action="/logout">
                     <input type="hidden" name="_csrf" value="{{ csrf() }}">
