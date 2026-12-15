@@ -565,3 +565,341 @@ document.addEventListener("DOMContentLoaded", function () {
     );
   });
 });
+
+
+
+
+
+
+
+// 確認用
+/* 通知機能 */
+document.addEventListener("DOMContentLoaded", function () {
+
+  /* 必要な要素を取得 */
+  const menuIcon = document.querySelector(".menu-icon");
+  const notificationLink = document.querySelector(".notificationLink");
+  const notificationModal = document.getElementById("notificationModal");
+  const notificationClose = document.getElementById("notificationClose");
+  const notificationList = document.getElementById("notificationList");
+  const emptyNotification = document.getElementById("emptyNotification");
+  const markAllReadBtn = document.getElementById("markAllReadBtn");
+  const notificationTabs = document.querySelectorAll(".notificationTab");
+
+  const testBidBtn = document.getElementById("testBidBtn");
+  const testChatBtn = document.getElementById("testChatBtn");
+
+  const chatToast = document.getElementById("chatToast");
+  const chatToastSender = document.getElementById("chatToastSender");
+  const chatToastMessage = document.getElementById("chatToastMessage");
+  const chatToastClose = document.getElementById("chatToastClose");
+
+  /* 通知機能が存在しない場合は処理しない */
+  if (!notificationModal || !notificationList) return;
+
+  /* テスト用通知データ */
+  let notifications = [
+    {
+      id: 1,
+      type: "bid",
+      user: "山田",
+      title: "ロゴ制作の依頼",
+      time: new Date(Date.now() - 5 * 60 * 1000),
+      read: false
+    },
+    {
+      id: 2,
+      type: "bid",
+      user: "佐藤",
+      title: "Webサイト制作",
+      time: new Date(Date.now() - 60 * 60 * 1000),
+      read: false
+    },
+    {
+      id: 3,
+      type: "bid",
+      user: "田中",
+      title: "イラスト制作",
+      time: new Date(Date.now() - 24 * 60 * 60 * 1000),
+      read: true
+    }
+  ];
+
+  let currentFilter = "all";
+  let nextNotificationId = 4;
+  let chatToastTimer = null;
+
+  /* 通知日時を表示用に変換 */
+  function formatNotificationTime(date) {
+    const diff = Math.max(0, Date.now() - new Date(date).getTime());
+    const minutes = Math.floor(diff / 60000);
+
+    if (minutes < 1) return "たった今";
+    if (minutes < 60) return minutes + "分前";
+
+    const hours = Math.floor(minutes / 60);
+
+    if (hours < 24) return hours + "時間前";
+
+    const days = Math.floor(hours / 24);
+
+    return days + "日前";
+  }
+
+  /* 未読通知の有無を更新 */
+  function updateNotificationDots() {
+    const hasUnread = notifications.some(function (notification) {
+      return !notification.read;
+    });
+
+    if (menuIcon) {
+      menuIcon.classList.toggle("hasNotification", hasUnread);
+    }
+
+    if (notificationLink) {
+      notificationLink.classList.toggle("hasNotification", hasUnread);
+    }
+  }
+
+  /* 通知一覧を表示 */
+  function renderNotifications() {
+    notificationList.replaceChildren();
+
+    const filteredNotifications = notifications.filter(function (notification) {
+      return currentFilter === "all" || !notification.read;
+    });
+
+    if (emptyNotification) {
+      emptyNotification.hidden = filteredNotifications.length > 0;
+    }
+
+    filteredNotifications.forEach(function (notification) {
+
+      /* 通知1件 */
+      const item = document.createElement("button");
+      item.type = "button";
+      item.className = "notificationItem shippori-mincho-regular";
+
+      if (!notification.read) {
+        item.classList.add("unread");
+      }
+
+      /* 通知アイコン */
+      const icon = document.createElement("div");
+      icon.className = "notificationIcon";
+
+      const iconElement = document.createElement("i");
+      iconElement.className = "fa-solid fa-gavel";
+      icon.appendChild(iconElement);
+
+      /* 通知内容 */
+      const textArea = document.createElement("div");
+      textArea.className = "notificationTextArea";
+
+      const text = document.createElement("p");
+      text.className = "notificationText";
+      text.textContent =
+        notification.user + "さんが「" +
+        notification.title + "」に入札しました。";
+
+      /* 通知日時 */
+      const time = document.createElement("span");
+      time.className = "notificationTime";
+      time.textContent = formatNotificationTime(notification.time);
+
+      textArea.appendChild(text);
+      textArea.appendChild(time);
+
+      /* 未読ドット */
+      const dot = document.createElement("span");
+      dot.className = "notificationDot";
+
+      item.appendChild(icon);
+      item.appendChild(textArea);
+      item.appendChild(dot);
+
+      /* 通知を押したら既読にする */
+      item.addEventListener("click", function () {
+        notification.read = true;
+
+        renderNotifications();
+        updateNotificationDots();
+
+        /* TODO: バックエンド接続後は対象の投稿へ遷移 */
+      });
+
+      notificationList.appendChild(item);
+    });
+  }
+
+  /* 通知モーダルを開く */
+  function openNotificationModal() {
+    notificationModal.classList.add("show");
+    notificationModal.setAttribute("aria-hidden", "false");
+
+    renderNotifications();
+
+    if (notificationClose) {
+      notificationClose.focus();
+    }
+  }
+
+  /* 通知モーダルを閉じる */
+  function closeNotificationModal() {
+    notificationModal.classList.remove("show");
+    notificationModal.setAttribute("aria-hidden", "true");
+
+    if (notificationLink) {
+      notificationLink.focus();
+    }
+  }
+
+  /* 通知メニューをクリック */
+  if (notificationLink) {
+    notificationLink.addEventListener("click", function (event) {
+      event.preventDefault();
+
+      /* ハンバーガーメニューを閉じる */
+      const menuToggle = document.getElementById("menu-toggle");
+
+      if (menuToggle) {
+        menuToggle.checked = false;
+      }
+
+      openNotificationModal();
+    });
+  }
+
+  /* 閉じるボタン */
+  if (notificationClose) {
+    notificationClose.addEventListener("click", closeNotificationModal);
+  }
+
+  /* 背景クリック */
+  notificationModal.addEventListener("click", function (event) {
+    if (event.target === notificationModal) {
+      closeNotificationModal();
+    }
+  });
+
+  /* Escapeキー */
+  document.addEventListener("keydown", function (event) {
+    if (
+      event.key === "Escape" &&
+      notificationModal.classList.contains("show")
+    ) {
+      closeNotificationModal();
+    }
+  });
+
+  /* すべて既読 */
+  if (markAllReadBtn) {
+    markAllReadBtn.addEventListener("click", function () {
+      notifications.forEach(function (notification) {
+        notification.read = true;
+      });
+
+      renderNotifications();
+      updateNotificationDots();
+
+      /* TODO: バックエンド接続後は既読状態をDBに保存 */
+    });
+  }
+
+  /* 通知タブ切り替え */
+  notificationTabs.forEach(function (tab) {
+    tab.addEventListener("click", function () {
+      currentFilter = tab.dataset.filter;
+
+      notificationTabs.forEach(function (button) {
+        button.classList.toggle("active", button === tab);
+      });
+
+      renderNotifications();
+    });
+  });
+
+  /* 入札通知を追加 */
+  function addBidNotification(user, title) {
+    notifications.unshift({
+      id: nextNotificationId++,
+      type: "bid",
+      user: user,
+      title: title,
+      time: new Date(),
+      read: false
+    });
+
+    renderNotifications();
+    updateNotificationDots();
+
+    /* TODO: バックエンド接続後は新着入札通知を受信して追加 */
+  }
+
+  /* チャット通知を閉じる */
+  function hideChatNotification() {
+    if (!chatToast) return;
+
+    chatToast.classList.remove("show");
+
+    if (chatToastTimer) {
+      clearTimeout(chatToastTimer);
+      chatToastTimer = null;
+    }
+  }
+
+  /* チャット通知を表示 */
+  function showChatNotification(sender, message) {
+    if (!chatToast || !chatToastSender || !chatToastMessage) return;
+
+    chatToastSender.textContent = sender + "さんからメッセージ";
+    chatToastMessage.textContent = message;
+
+    chatToast.classList.add("show");
+
+    if (chatToastTimer) {
+      clearTimeout(chatToastTimer);
+    }
+
+    chatToastTimer = setTimeout(function () {
+      hideChatNotification();
+    }, 5000);
+
+    /* TODO: バックエンド接続後は新着チャット受信時に呼び出す */
+  }
+
+  /* チャット通知を閉じるボタン */
+  if (chatToastClose) {
+    chatToastClose.addEventListener("click", hideChatNotification);
+  }
+
+  /* チャット通知をクリックしたらチャットへ */
+  if (chatToast) {
+    chatToast.addEventListener("click", function (event) {
+      if (event.target === chatToastClose) return;
+
+      window.location.href = "chat.html";
+    });
+  }
+
+  /* 入札通知テスト */
+  if (testBidBtn) {
+    testBidBtn.addEventListener("click", function () {
+      addBidNotification("テストユーザー", "Webアプリ制作の依頼");
+    });
+  }
+
+  /* チャット通知テスト */
+  if (testChatBtn) {
+    testChatBtn.addEventListener("click", function () {
+      showChatNotification(
+        "テストユーザー",
+        "こんにちは！依頼内容について確認したいことがあります。納期や制作内容について相談できますでしょうか？"
+      );
+    });
+  }
+
+  /* 初期表示 */
+  renderNotifications();
+  updateNotificationDots();
+});
