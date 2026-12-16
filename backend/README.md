@@ -15,4 +15,14 @@ No.24：依頼者が入札を採用すると一依頼一契約を作成し、他
 
 ## 確認
 
-リポジトリ直下で依存を入れた後、`python -m unittest discover -v`。一時 SQLite を使い、登録・ログイン・権限・フォーム投稿・検索・入札・採用の競合と二重処理防止・仮払い、承認、返金を確認する。テストは既存 DB や実際の決済に触れない。
+MySQL上にテスト用データベースを作成・削除できる利用者を用意し、接続情報を設定してから実行する。
+
+```powershell
+$env:LIVY_TEST_MYSQL_HOST = "127.0.0.1"
+$env:LIVY_TEST_MYSQL_PORT = "3306"
+$env:LIVY_TEST_MYSQL_USER = "root"
+$env:LIVY_TEST_MYSQL_PASSWORD = "MySQLのパスワード"
+python -m unittest discover -v
+```
+
+各テストは `livy_test_` で始まる一時MySQLデータベースを作成し、終了時に削除する。登録・ログイン・権限・フォーム投稿・検索・入札・採用の競合と二重処理防止・仮払い、承認、返金を確認し、既存のアプリ用データベースや実際の決済には触れない。
