@@ -77,9 +77,10 @@
             <nav class="menu pt-serif-regular-italic">
               <ul>
                 <li><a href="#" class="text shippori-mincho-regular">保存した投稿</a></li>
-                <li><a href="#" class="text shippori-mincho-regular">通知</a></li>
-                <li><a href="#" class="text shippori-mincho-regular">お知らせ</a></li><!-- htmlあり -->
-                <li><a href="#" class="text shippori-mincho-regular">利用規約</a></li><!-- htmlあり -->
+                <li><a href="#" class="text notificationLink shippori-mincho-regular">通知</a></li>
+                <li><a href="history.html" class="text shippori-mincho-regular">取引履歴</a></li><!-- htmlあり -->
+                <li><a href="about.html" class="text shippori-mincho-regular">お知らせ</a></li><!-- htmlあり -->
+                <li><a href="terms.html" class="text shippori-mincho-regular">利用規約</a></li><!-- htmlあり -->
               </ul>
             </nav>
 
@@ -130,7 +131,7 @@
           </div>
 
           <div class="accMake">
-            <a href="accountMake.html" class="accLink shippori-mincho-regular">
+            <a href="terms.html" class="accLink shippori-mincho-regular">
               新規登録はこちら
             </a>
           </div>
@@ -189,10 +190,7 @@
               <div class="cardHead">
 
                 <!-- 仮のアイコン画像 -->
-                <img
-                  src="../static/image/backImg03.jpg"
-                  alt="アイコン"
-                >
+                <img src="../static/image/backImg03.jpg" alt="アイコン">
 
                 <h3 class="postTitle">タイトル</h3>
 
@@ -239,10 +237,7 @@
                 </div>
 
                 <label class="readMoreLabel">
-                  <input
-                    type="checkbox"
-                    class="readMoreToggle"
-                  >
+                  <input type="checkbox" class="readMoreToggle">
                   ...続きを読む
                 </label>
 
@@ -255,14 +250,8 @@
                 </a>
 
                 <!-- ブックマークボタン -->
-                <button
-                  type="button"
-                  class="markBtn"
-                >
-                  <i
-                    class="fa-regular fa-bookmark"
-                    style="color: rgb(0, 0, 0);"
-                  ></i>
+                <button type="button" class="markBtn">
+                  <i class="fa-regular fa-bookmark" style="color: rgb(0, 0, 0);"></i>
                 </button>
 
               </div>
@@ -285,7 +274,7 @@
 
                   <!-- その人のマイページへ移動 -->
                   <a href="myPage.html">
-                    <img src="" alt="アイコン">
+                    <img src="../static/image/backImg03.jpg" alt="アイコン">
                   </a>
 
                   <a>入札価格：12345円</a>
@@ -295,9 +284,7 @@
                 <div class="bidRight">
 
                   <button
-                    type="button"
-                    class="decisionBtn shippori-mincho-regular"
-                  >
+                    type="button" class="decisionBtn shippori-mincho-regular">
                     決定
                   </button>
 
@@ -325,7 +312,7 @@
 
                     <!-- その人のマイページへ移動 -->
                     <a href="myPage.html">
-                      <img src="" alt="アイコン">
+                      <img src="../static/image/backImg03.jpg" alt="アイコン">
                     </a>
 
                     <a>入札価格：12345円</a>
@@ -346,11 +333,7 @@
                 <!-- 入札価格入力欄：for文外 -->
                 <div class="bidDownTh">
 
-                  <input
-                    type="text"
-                    placeholder="入札価格を500円以上xxxx円以下で入力"
-                    class="inputBid shippori-mincho-regular"
-                  >
+                  <input type="text" placeholder="入札価格を500円以上xxxx円以下で入力" class="inputBid shippori-mincho-regular">
 
                 </div>
 
@@ -379,10 +362,7 @@
               <div class="cardHead">
 
                 <!-- 仮のアイコン画像 -->
-                <img
-                  src="../static/image/backImg03.jpg"
-                  alt="アイコン"
-                >
+                <img src="../static/image/backImg03.jpg" alt="アイコン">
 
                 <h3 class="postTitle">タイトル</h3>
 
@@ -581,18 +561,11 @@
 
           <div class="decision-modal-buttons">
 
-            <a
-              href="cost.html"
-              class="decision-yes-button"
-            >
+            <a href="cost.html" class="decision-yes-button">
               はい
             </a>
 
-            <button
-              type="button"
-              id="decisionNoButton"
-              class="decision-no-button"
-            >
+            <button type="button" id="decisionNoButton" class="decision-no-button">
               いいえ
             </button>
 
@@ -647,7 +620,7 @@
 
       <section id="under">
 
-        <!-- myPageに遷移 -->
+        <!-- myPage.htmlに遷移 -->
         <!-- 初期状態これ、アイコン設定されていたらアイコンの画像 -->
         <button type="button" class="myPageBtn"><i class="fa-regular fa-circle-user"></i></button>
         
@@ -670,14 +643,57 @@
 
       <!-- </section> -->
 
-
-      
-      <!-- 通知 -->
-      <!-- <section class="notice">
-
-      </section> -->
-
     </main>
+
+
+
+    <!-- 通知一覧モーダル -->
+    <div id="notificationModal" class="notificationModal" role="dialog" aria-modal="true" aria-labelledby="notificationTitle" aria-hidden="true">
+      <div class="notificationContent">
+
+        <div class="notificationHeader">
+          <h2 id="notificationTitle" class="shippori-mincho-regular">通知</h2>
+          <button type="button" id="notificationClose" class="notificationClose" aria-label="通知を閉じる">×</button>
+        </div>
+
+        <div class="notificationActions">
+          <button type="button" id="markAllReadBtn" class="markAllReadBtn shippori-mincho-regular">すべて既読にする</button>
+        </div>
+
+        <div class="notificationTabs">
+          <button type="button" class="notificationTab active shippori-mincho-regular" data-filter="all">すべて</button>
+          <button type="button" class="notificationTab shippori-mincho-regular" data-filter="unread">未読</button>
+        </div>
+
+        <!-- 通知一覧 -->
+        <div id="notificationList" class="notificationList"></div>
+
+        <p id="emptyNotification" class="emptyNotification" hidden>通知はありません。</p>
+
+        <!-- バックエンド接続前の動作確認 -->
+        <div class="notificationTestArea">
+          <button type="button" id="testBidBtn" class="shippori-mincho-regular">入札通知テスト</button>
+          <button type="button" id="testChatBtn" class="shippori-mincho-regular">チャット通知テスト</button>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- チャット通知 -->
+    <div id="chatToast" class="chatToast" role="status" aria-live="polite">
+      <div class="chatToastIcon">
+        <i class="fa-regular fa-comment-dots"></i>
+      </div>
+
+      <div class="chatToastContent">
+        <strong id="chatToastSender"></strong>
+        <p id="chatToastMessage"></p>
+      </div>
+
+      <button type="button" id="chatToastClose" class="chatToastClose" aria-label="通知を閉じる">×</button>
+    </div>
+
+
 
     <!-- 汎用エラー出力 -->
     <button id="dialog-btn-10">エラー確認用ボタン<br>エラー出力できるようになったら消す</button>
@@ -698,6 +714,7 @@
 
         </div>
       </div>
+
 
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
     
