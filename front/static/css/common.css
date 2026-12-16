@@ -151,6 +151,128 @@
 
 
 
+/* ハンバーガーメニュー */
+.menu-wrapper {
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  /* position: relative; */
+  margin-right: 10px;
+}
+
+/* 3本線アイコン */
+.menu-icon {
+  width: 30px;
+  height: 30px;
+  cursor: pointer;
+  z-index: 50;
+  display: inline-block;
+}
+
+.menu-icon span {
+  display: block;
+  height: 3px;
+  margin: 5px 0;
+  background: #000;
+  border-radius: 2px;
+  transition: 0.4s;
+}
+
+/* X に変形 */
+#menu-toggle:checked + .menu-icon span:nth-child(1) {
+  transform: translateY(8px) rotate(45deg);
+}
+#menu-toggle:checked + .menu-icon span:nth-child(2) {
+  opacity: 0;
+}
+#menu-toggle:checked + .menu-icon span:nth-child(3) {
+  transform: translateY(-8px) rotate(-45deg);
+}
+
+/* 開いたときだけ X の位置を変更 */
+#menu-toggle:checked + .menu-icon {
+  position: fixed;
+  top: 50px;     
+  left: 25px;
+  z-index: 2000;
+}
+
+/* オーバーレイ背景 */
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.5);
+  opacity: 0;
+  pointer-events: none;
+  transition: 0.4s;
+  z-index: 2;
+}
+
+#menu-toggle:checked ~ .overlay {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* メニュー本体（左から出す） */
+.menu {
+  position: fixed;
+  top: 0;
+  left: -250px; /* 初期位置 */
+  width: 250px;
+  height: 1000px;
+  background: #bbd8ea;
+  box-shadow: 2px 0 8px rgba(0,0,0,0.2);
+  transition: left 0.4s ease;
+  opacity: 0.9;
+  z-index: 2;
+}
+
+#menu-toggle:checked ~ .menu {
+  left: 0; /* 開いたとき */
+}
+
+.menu ul {
+  list-style: none;
+  padding: 100px 25px;
+}
+
+.menu li {
+  margin: 20px 0;
+}
+
+.menu a {
+  text-decoration: none;
+  color: #222;
+  font-size: 1.2rem;
+  transition: color 0.3s;
+  display: inline-block;
+  width: 200px;
+  border-bottom: 1.5px dashed #505050;
+  padding-bottom: 5px;
+}
+
+.menu .text {
+  overflow: hidden; /* 1つ目の影を隠す */
+  color: transparent; /* テキスト本体は透明にする */
+  font-size: 1.3rem;
+  font-weight: 600;
+  /*
+   影の設定
+   1つ目：Y方向の位置にマイナスに設定してテキスト本体の上に配置、ぼかしなし
+   2つ目：位置はテキスト本体と同じ、ぼかしなし
+  */
+  text-shadow: 0 -1.5em 0 #373737, 0 0 0 #545353;
+  transition: text-shadow 0.3s;
+}
+
+.menu .text:hover {
+  text-shadow: 0 0 0 #222, 0 1.5em 0 #222; /* 2つの影の位置を上方向に1.5emずつずらす */
+}
+
+/* ハンバーガーメニュー */
+
+
+
 
 /* fonts */
 .shippori-mincho-regular {
