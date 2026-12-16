@@ -48,7 +48,7 @@
           <!-- タイトル -->
           <div class="postFormGroup">
             <!-- <label for="postTitle">タイトル</label> -->
-            <input type="text" id="title" name="postTitle" placeholder="タイトルを入力" maxlength="100" class="shippori-mincho-regular">
+            <input type="text" id="title" name="postTitle" placeholder="タイトルを入力/100文字以内で入力してください。" maxlength="100" class="shippori-mincho-regular">
           </div>
 
           <!-- 本文 -->
@@ -83,6 +83,7 @@
             <div class="conditionRight">
               <!-- 入札上限 -->
               <div class="postFormGroup">
+                <label for="payment">入札上限</label>
                 <input type="number" id="budget" name="payment" min="500" step="1" placeholder="入札上限（500円以上）" class="shippori-mincho-regular">
               </div>
 
