@@ -1,0 +1,243 @@
+@charset "utf-8";
+
+/* 全体 */
+body {
+    margin: 0;
+    min-height: 100vh;
+    background: linear-gradient(135deg, #edf8fc, #dceefa, #f4faff);
+    color: #405f78;
+    font-family: "Shippori Mincho", serif;
+    line-height: 1.8;
+    letter-spacing: 0.04em;
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+button,
+textarea {
+    font: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+/* ヘッダー */
+.page_header {
+    position: relative;
+    height: 100px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: rgba(255, 255, 255, 0.75);
+    border-bottom: 1px solid #d5e8f4;
+}
+
+/* 戻るボタン */
+.back_link {
+    position: absolute;
+    left: 5%;
+    color: #527d9d;
+}
+
+/* ロゴ */
+.header_logo {
+    color: #527d9d;
+    font-size: 1.8rem;
+    font-weight: bold;
+    letter-spacing: 0.15em;
+}
+
+/* メイン */
+.page_main {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 35px 20px 90px;
+    box-sizing: border-box;
+}
+
+.section_subtitle {
+    margin: 0;
+    color: #8aa8bd;
+    font-size: 0.8rem;
+    letter-spacing: 0.15em;
+    text-align: center;
+}
+
+h1 {
+    margin: 5px 0;
+    color: #426b89;
+    text-align: center;
+    font-size: 1.8rem;
+}
+
+.page_description {
+    margin: 0 0 25px;
+    text-align: center;
+    color: #6d8fa9;
+}
+
+/* 納品カード */
+.delivery_card,
+.complete_card {
+    padding: 35px;
+    border: 1px solid rgba(255, 255, 255, 0.9);
+    border-radius: 25px;
+    background: rgba(255, 255, 255, 0.8);
+    box-shadow: 0 5px 20px rgba(90, 135, 165, 0.1);
+}
+
+/* ステータス */
+.status_badge {
+    display: inline-block;
+    padding: 3px 15px;
+    border-radius: 20px;
+    background: #dceefa;
+    color: #527d9d;
+    font-size: 0.8rem;
+}
+
+/* 見出し */
+h2 {
+    color: #426b89;
+}
+
+h3 {
+    margin: 25px 0 8px;
+    color: #426b89;
+    font-size: 1rem;
+}
+
+/* 取引情報 */
+.delivery_information {
+    margin: 20px 0;
+    border-top: 1px solid #dceaf3;
+}
+
+.delivery_information div {
+    display: flex;
+    gap: 20px;
+    padding: 10px 0;
+    border-bottom: 1px solid #dceaf3;
+}
+
+.delivery_information dt {
+    min-width: 90px;
+    color: #7899b1;
+}
+
+.delivery_information dd {
+    margin: 0;
+}
+
+/* 添付ファイル */
+.file_note {
+    color: #7899b1;
+    font-size: 0.8rem;
+}
+
+.file_item {
+    padding: 12px;
+    border-radius: 12px;
+    background: #eaf5fc;
+    overflow-wrap: anywhere;
+}
+
+/* 納品履歴 */
+.delivery_history {
+    padding-left: 25px;
+}
+
+.delivery_history li {
+    padding: 3px 0;
+}
+
+/* 操作ボタン */
+.action_buttons {
+    display: flex;
+    gap: 15px;
+    margin-top: 30px;
+}
+
+.primary_button,
+.secondary_button {
+    flex: 1;
+    padding: 12px 18px;
+    border: 1px solid #a9c9df;
+    border-radius: 25px;
+    text-align: center;
+    transition: 0.3s;
+}
+
+.primary_button {
+    background: #a9cce5;
+    color: #ffffff;
+}
+
+.secondary_button {
+    background: #ffffff;
+    color: #527d9d;
+}
+
+.primary_button:hover {
+    background: #8fbad8;
+}
+
+.secondary_button:hover {
+    background: #eaf5fc;
+}
+
+.primary_button:disabled,
+.secondary_button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.link_button {
+    display: inline-block;
+    box-sizing: border-box;
+}
+
+/* 修正依頼 */
+.revision_area {
+    margin-top: 25px;
+    padding-top: 20px;
+    border-top: 1px solid #dceaf3;
+}
+
+.revision_area label {
+    display: block;
+    margin-bottom: 8px;
+}
+
+.revision_area textarea {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #b9d5e8;
+    border-radius: 12px;
+    box-sizing: border-box;
+    resize: vertical;
+}
+
+/* 取引終了 */
+.complete_card {
+    text-align: center;
+}
+
+.complete_icon {
+    color: #8fbad8;
+    font-size: 3rem;
+}
+
+/* メッセージ */
+.feedback_message {
+    color: #527d9d;
+    text-align: center;
+}
