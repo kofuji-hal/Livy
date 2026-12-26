@@ -1,0 +1,151 @@
+@charset "utf-8";
+
+/* 画面全体 */
+body.livy-workflow {
+    min-height: 100vh;
+    margin: 0;
+    color: #344e62;
+    background:
+        radial-gradient(circle at 15% 25%, rgba(173, 216, 230, 0.28), transparent 35%),
+        radial-gradient(circle at 85% 75%, rgba(190, 224, 240, 0.35), transparent 40%),
+        linear-gradient(135deg, #f5fbff, #eaf5fc, #f9fcff);
+    line-height: 1.65;
+}
+
+.livy-workflow * {
+    box-sizing: border-box;
+}
+
+.livy-workflow :focus-visible {
+    outline: 2px solid #315b7a;
+    outline-offset: 3px;
+}
+
+/* ヘッダーとメニュー */
+.workflow-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    padding: 12px 5%;
+    background-color: rgba(255, 255, 255, 0.85);
+    border-bottom: 1px solid #e2edf4;
+}
+
+.workflow-logo {
+    display: flex;
+    align-items: center;
+}
+
+.workflow-logo img {
+    width: 108px;
+    height: auto;
+    max-height: 54px;
+    object-fit: contain;
+}
+
+.workflow-menu,
+.workflow-search {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+}
+
+.livy-workflow a {
+    color: #315b7a;
+}
+
+/* カードとフォーム */
+.workflow-main {
+    width: min(92%, 900px);
+    margin: 24px auto 48px;
+}
+
+.workflow-main h1 {
+    color: #315b7a;
+}
+
+.workflow-card {
+    margin: 16px 0;
+    padding: 20px;
+    overflow-wrap: anywhere;
+    background-color: rgba(255, 255, 255, 0.92);
+    border: 1px solid #e2edf4;
+    border-radius: 18px;
+    box-shadow: 0 12px 40px rgba(91, 132, 160, 0.12);
+}
+
+.workflow-card h2 {
+    margin-top: 0;
+    font-size: 1.2rem;
+}
+
+.workflow-form {
+    display: grid;
+    gap: 14px;
+    max-width: 620px;
+}
+
+.workflow-form label {
+    display: block;
+}
+
+.workflow-form input:not([type=checkbox]),
+.workflow-form select,
+.workflow-form textarea {
+    display: block;
+    width: 100%;
+    margin-top: 5px;
+}
+
+.livy-workflow input:not([type=checkbox]),
+.livy-workflow select,
+.livy-workflow textarea {
+    max-width: 100%;
+    padding: 8px 12px;
+    color: #344e62;
+    background-color: #fbfdff;
+    border: 1px solid #a4bbcb;
+    border-radius: 8px;
+    font: inherit;
+}
+
+.livy-workflow button {
+    padding: 7px 16px;
+    color: #fff;
+    background-color: #426984;
+    border: 1px solid #426984;
+    border-radius: 8px;
+    font: inherit;
+    cursor: pointer;
+}
+
+.livy-workflow button:hover {
+    background-color: #315b7a;
+}
+
+.livy-workflow form:not(.workflow-form, .workflow-search) {
+    margin: 5px 0;
+}
+
+@media (max-width: 600px) {
+    .workflow-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .workflow-search > :is(input, select) {
+        width: 100%;
+    }
+}
+
+.workflow-detail {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+[data-auction-controls][hidden] {
+    display: none;
+}

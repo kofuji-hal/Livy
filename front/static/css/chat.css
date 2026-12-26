@@ -1,0 +1,866 @@
+@charset "utf-8";
+
+
+/* 全体 */
+
+* {
+ box-sizing: border-box;
+}
+
+body {
+ margin: 0;
+ height: 100vh;
+ overflow: hidden;
+ background: linear-gradient(135deg, #edf8fc, #dceefa, #f4faff);
+ color: #405f78;
+ font-family: "Shippori Mincho", serif;
+ line-height: 1.8;
+ letter-spacing: 0.04em;
+}
+
+ul {
+ margin: 0;
+ padding: 0;
+ list-style: none;
+}
+
+button {
+ color: inherit;
+ font-family: inherit;
+ cursor: pointer;
+}
+
+
+/* メイン */
+
+main {
+ position: relative;
+ width: 100%;
+ height: 100vh;
+ padding: 30px;
+ box-sizing: border-box;
+}
+
+
+/* 戻るボタン */
+
+.back_button {
+ width: 55px;
+ height: 45px;
+ margin-bottom: 20px;
+ border: 1px solid #a8c8df;
+ border-radius: 25px;
+ background: rgba(255, 255, 255, 0.85);
+ color: #527d9d;
+ font-size: 1.4rem;
+ transition: 0.3s;
+}
+
+.back_button:hover {
+ background: #dceefa;
+}
+
+
+/* チャット全体 */
+
+#chat_field {
+ width: 100%;
+ max-width: 1200px;
+ height: calc(100vh - 125px);
+ margin: 0 auto;
+ display: flex;
+ border: 1px solid rgba(255, 255, 255, 0.8);
+ border-radius: 25px;
+ background: rgba(255, 255, 255, 0.65);
+ box-shadow: 0 5px 20px rgba(90, 135, 165, 0.1);
+ overflow: hidden;
+ box-sizing: border-box;
+ backdrop-filter: blur(8px);
+}
+
+
+/* チャットリスト */
+
+.chat_list {
+ width: 270px;
+ flex-shrink: 0;
+ padding: 20px;
+ border-right: 1px solid #d5e8f4;
+ background: rgba(255, 255, 255, 0.65);
+ overflow-y: auto;
+}
+
+
+/* チャットリスト項目 */
+
+.chat_item {
+ padding: 15px 10px;
+ display: flex;
+ align-items: center;
+ gap: 15px;
+ border-bottom: 1px solid #dceaf3;
+ border-radius: 12px;
+ cursor: pointer;
+ transition: 0.3s;
+}
+
+.chat_item:hover {
+ background: #eaf5fc;
+}
+
+
+/* 選択中のチャット */
+
+.chat_item.active {
+ background: #dceefa;
+ box-shadow: inset 3px 0 0 #8ebbd8;
+}
+
+
+/* プロフィール画像 */
+
+.chat_avatar {
+ width: 55px;
+ height: 55px;
+ flex-shrink: 0;
+ object-fit: cover;
+ border: 3px solid #ffffff;
+ border-radius: 50%;
+ box-shadow: 0 2px 8px rgba(90, 135, 165, 0.12);
+}
+
+
+/* ユーザー名 */
+
+.chat_name {
+ color: #527d9d;
+ font-size: 1rem;
+ font-weight: 600;
+}
+
+
+/* チャットウィンドウ */
+
+.chat_window {
+ position: relative;
+ flex: 1;
+ min-width: 0;
+ min-height: 0;
+ display: flex;
+ flex-direction: column;
+ background: rgba(244, 250, 255, 0.55);
+}
+
+
+/* チャットヘッダー */
+
+.chat_header {
+ position: relative;
+ min-height: 75px;
+ padding: 10px 20px;
+ display: flex;
+ align-items: center;
+ justify-content: space-between;
+ border-bottom: 1px solid #d5e8f4;
+ background: rgba(210, 235, 250, 0.85);
+}
+
+
+/* ヘッダー相手情報 */
+
+.header_user {
+ display: flex;
+ align-items: center;
+ gap: 10px;
+}
+
+
+/* ヘッダープロフィール画像 */
+
+.header_avatar {
+ width: 45px;
+ height: 45px;
+ flex-shrink: 0;
+ object-fit: cover;
+ border: 2px solid #ffffff;
+ border-radius: 50%;
+}
+
+
+/* ヘッダーユーザー名 */
+
+.header_name {
+ color: #527d9d;
+ font-size: 1rem;
+ font-weight: 600;
+}
+
+
+/* 納品ボタン */
+
+#delivery_button {
+ position: absolute;
+ left: 50%;
+ padding: 9px 30px;
+ border: 1px solid #efd98b;
+ border-radius: 20px;
+ background: #fff3a6;
+ color: #756625;
+ font-weight: 600;
+ transform: translateX(-50%);
+ transition: 0.3s;
+}
+
+#delivery_button:hover {
+ background: #ffea79;
+}
+
+
+/* ヘッダーボタン */
+
+.header_buttons {
+ display: flex;
+ align-items: center;
+ gap: 10px;
+}
+
+.call_button,
+.screen_button {
+ width: 42px;
+ height: 42px;
+ border: 1px solid #a8c8df;
+ border-radius: 50%;
+ background: rgba(255, 255, 255, 0.7);
+ color: #527d9d;
+ transition: 0.3s;
+}
+
+.call_button:hover,
+.screen_button:hover {
+ background: #ffffff;
+}
+
+
+/* メッセージ表示部分 */
+
+.room {
+ flex: 1;
+ min-height: 0;
+ padding: 30px;
+ overflow-y: auto;
+}
+
+
+/* メッセージ一覧 */
+
+.room ul {
+ display: flex;
+ flex-direction: column;
+ gap: 20px;
+}
+
+
+/* メッセージ */
+
+.chat_you,
+.chat_me {
+ width: 100%;
+ display: flex;
+ align-items: flex-end;
+ gap: 10px;
+}
+
+
+/* 相手のメッセージ */
+
+.chat_you {
+ justify-content: flex-start;
+}
+
+
+/* 自分のメッセージ */
+
+.chat_me {
+ justify-content: flex-start;
+ flex-direction: row-reverse;
+}
+
+
+/* メッセージ内容 */
+
+.message_content {
+ max-width: 60%;
+ display: flex;
+ flex-direction: column;
+ gap: 8px;
+}
+
+
+/* メッセージ本文 */
+
+.mes {
+ margin: 0;
+ padding: 12px 18px;
+ border-radius: 20px;
+ color: #526f86;
+ font-size: 0.95rem;
+ line-height: 1.7;
+ word-break: break-word;
+}
+
+
+/* メッセージ内容の本文 */
+
+.message_content .mes {
+ max-width: 100%;
+}
+
+
+/* 相手の吹き出し */
+
+.chat_you .mes {
+ background: #ffffff;
+ border: 1px solid #dceaf3;
+ border-bottom-left-radius: 5px;
+}
+
+
+/* 自分の吹き出し */
+
+.chat_me .mes {
+ background: #c7e2f3;
+ border: 1px solid #b5d7eb;
+ border-bottom-right-radius: 5px;
+}
+
+
+/* 時刻・既読 */
+
+.status {
+ flex-shrink: 0;
+ padding-bottom: 3px;
+ color: #8ba5b8;
+ font-size: 0.7rem;
+ line-height: 1.4;
+}
+
+
+/* 添付ファイル確認 */
+
+#attachment_preview {
+ margin: 0 20px 10px;
+ padding: 10px 15px;
+ display: none;
+ align-items: center;
+ gap: 10px;
+ border: 1px solid #d5e8f4;
+ border-radius: 12px;
+ background: #ffffff;
+}
+
+
+/* 添付画像 */
+
+#attachment_image {
+ width: 55px;
+ height: 55px;
+ display: none;
+ flex-shrink: 0;
+ object-fit: cover;
+ border-radius: 8px;
+}
+
+
+/* 添付ファイル名 */
+
+#attachment_name {
+ flex: 1;
+ color: #527d9d;
+ font-size: 0.85rem;
+ word-break: break-all;
+}
+
+
+/* 添付削除 */
+
+#attachment_remove {
+ width: 30px;
+ height: 30px;
+ flex-shrink: 0;
+ border: none;
+ border-radius: 50%;
+ background: #edf5fa;
+ color: #7899b1;
+ transition: 0.3s;
+}
+
+#attachment_remove:hover {
+ background: #dceefa;
+}
+
+
+/* チャット添付ファイル */
+
+.message_file {
+ padding: 10px 15px;
+ display: flex;
+ align-items: center;
+ gap: 8px;
+ border: 1px solid #c4dceb;
+ border-radius: 12px;
+ background: #ffffff;
+ color: #527d9d;
+ font-size: 0.85rem;
+ word-break: break-all;
+}
+
+
+/* 添付ファイルアイコン */
+
+.file_mark {
+ flex-shrink: 0;
+ color: #7899b1;
+ font-size: 1.1rem;
+}
+
+
+/* チャット添付画像 */
+
+.message_image {
+ width: 220px;
+ max-width: 100%;
+ height: auto;
+ display: block;
+ border-radius: 12px;
+ object-fit: cover;
+}
+
+
+/* メッセージ送信 */
+
+.message_form {
+ width: 100%;
+ padding: 18px 20px;
+ display: flex;
+ align-items: center;
+ gap: 12px;
+ border-top: 1px solid #d5e8f4;
+ background: rgba(255, 255, 255, 0.8);
+}
+
+
+/* ファイル・画像選択 */
+
+.file_button,
+.image_button {
+ flex-shrink: 0;
+ color: #527d9d;
+ cursor: pointer;
+}
+
+
+/* ファイル選択非表示 */
+
+#chat_file,
+#chat_image {
+ display: none;
+}
+
+
+/* メッセージ入力欄 */
+
+#message_input {
+ flex: 1;
+ min-width: 0;
+ height: 48px;
+ padding: 0 20px;
+ border: 1px solid #c4dceb;
+ border-radius: 25px;
+ outline: none;
+ background: #ffffff;
+ color: #526f86;
+ font-family: "Shippori Mincho", serif;
+ font-size: 0.95rem;
+ transition: 0.3s;
+}
+
+#message_input:focus {
+ border-color: #8ebbd8;
+ box-shadow: 0 0 0 3px rgba(169, 204, 229, 0.2);
+}
+
+#message_input::placeholder {
+ color: #a2b7c5;
+}
+
+
+/* 送信ボタン */
+
+#send_message {
+ flex-shrink: 0;
+ min-width: 85px;
+ height: 48px;
+ border: 1px solid #9fc5e1;
+ border-radius: 25px;
+ background: #a9cce5;
+ color: #ffffff;
+ font-size: 0.9rem;
+ font-weight: 600;
+ transition: 0.3s;
+}
+
+#send_message:hover {
+ background: #8fbad8;
+}
+
+
+/* 納品モーダル */
+
+#delivery_modal {
+ position: fixed;
+ top: 0;
+ left: 0;
+ width: 100%;
+ height: 100%;
+ display: none;
+ align-items: center;
+ justify-content: center;
+ background: rgba(64, 95, 120, 0.35);
+ z-index: 1000;
+}
+
+
+/* 納品モーダル内容 */
+
+.delivery_content {
+ width: 90%;
+ max-width: 500px;
+ padding: 30px;
+ border: 1px solid #d5e8f4;
+ border-radius: 20px;
+ background: #ffffff;
+ box-shadow: 0 8px 25px rgba(64, 95, 120, 0.18);
+}
+
+
+/* 納品タイトル */
+
+.delivery_content h2 {
+ margin: 0 0 10px;
+ color: #527d9d;
+ text-align: center;
+}
+
+
+/* 納品説明 */
+
+.delivery_text {
+ margin: 0 0 25px;
+ color: #7899b1;
+ text-align: center;
+ font-size: 0.9rem;
+}
+
+
+/* 納品入力項目 */
+
+.delivery_item {
+ margin-bottom: 20px;
+}
+
+.delivery_item label {
+ display: block;
+ margin-bottom: 8px;
+ color: #527d9d;
+ font-weight: 600;
+}
+
+
+/* 納品ファイル */
+
+#delivery_file {
+ width: 100%;
+ padding: 10px;
+ border: 1px solid #c4dceb;
+ border-radius: 10px;
+ color: #526f86;
+}
+
+
+/* 納品ファイル名 */
+
+#delivery_file_name {
+ margin: 8px 0 0;
+ color: #8ba5b8;
+ font-size: 0.8rem;
+}
+
+
+/* 納品コメント */
+
+#delivery_comment {
+ width: 100%;
+ height: 120px;
+ padding: 12px;
+ border: 1px solid #c4dceb;
+ border-radius: 10px;
+ outline: none;
+ resize: none;
+ color: #526f86;
+ font-family: "Shippori Mincho", serif;
+}
+
+#delivery_comment:focus {
+ border-color: #8ebbd8;
+}
+
+
+/* エラーメッセージ */
+
+#delivery_error {
+ min-height: 22px;
+ margin: 0 0 10px;
+ color: #d66b6b;
+ font-size: 0.85rem;
+}
+
+
+/* 納品モーダルボタン */
+
+.delivery_buttons {
+ display: flex;
+ justify-content: flex-end;
+ gap: 10px;
+}
+
+
+/* キャンセルボタン */
+
+#delivery_cancel {
+ padding: 10px 20px;
+ border: 1px solid #c4dceb;
+ border-radius: 20px;
+ background: #ffffff;
+ transition: 0.3s;
+}
+
+#delivery_cancel:hover {
+ background: #edf5fa;
+}
+
+
+/* 納品するボタン */
+
+#delivery_submit {
+ padding: 10px 25px;
+ border: 1px solid #efd98b;
+ border-radius: 20px;
+ background: #fff3a6;
+ color: #756625;
+ font-weight: 600;
+ transition: 0.3s;
+}
+
+#delivery_submit:hover {
+ background: #ffea79;
+}
+
+
+/* 画面共有モーダル */
+
+#screen_modal {
+ position: fixed;
+ top: 0;
+ left: 0;
+ width: 100%;
+ height: 100%;
+ display: none;
+ align-items: center;
+ justify-content: center;
+ background: rgba(64, 95, 120, 0.35);
+ z-index: 1000;
+}
+
+
+/* 画面共有モーダル内容 */
+
+.screen_content {
+ width: 90%;
+ max-width: 450px;
+ padding: 30px;
+ border: 1px solid #d5e8f4;
+ border-radius: 20px;
+ background: #ffffff;
+ box-shadow: 0 8px 25px rgba(64, 95, 120, 0.18);
+}
+
+
+/* 画面共有タイトル */
+
+.screen_content h2 {
+ margin: 0 0 10px;
+ color: #527d9d;
+ text-align: center;
+}
+
+
+/* 画面共有説明 */
+
+.screen_text {
+ margin: 0 0 25px;
+ color: #7899b1;
+ text-align: center;
+}
+
+
+/* 画面共有ボタン */
+
+.screen_buttons {
+ display: flex;
+ justify-content: center;
+ gap: 15px;
+}
+
+
+/* 画面共有キャンセル */
+
+#screen_cancel {
+ padding: 10px 20px;
+ border: 1px solid #c4dceb;
+ border-radius: 20px;
+ background: #ffffff;
+ transition: 0.3s;
+}
+
+#screen_cancel:hover {
+ background: #edf5fa;
+}
+
+
+/* 共有するボタン */
+
+#screen_start {
+ padding: 10px 25px;
+ border: 1px solid #9fc5e1;
+ border-radius: 20px;
+ background: #a9cce5;
+ color: #ffffff;
+ font-weight: 600;
+ transition: 0.3s;
+}
+
+#screen_start:hover {
+ background: #8fbad8;
+}
+
+
+/* 画面共有プレビュー */
+
+#screen_preview {
+ position: fixed;
+ right: 30px;
+ bottom: 30px;
+ width: 420px;
+ height: 300px;
+ min-width: 250px;
+ min-height: 180px;
+ max-width: 90vw;
+ max-height: 90vh;
+ display: none;
+ padding: 10px;
+ border: 1px solid #c4dceb;
+ border-radius: 15px;
+ background: #ffffff;
+ box-shadow: 0 5px 20px rgba(64, 95, 120, 0.2);
+ resize: both;
+ overflow: hidden;
+ z-index: 900;
+}
+
+
+/* プレビューヘッダー */
+
+.preview_header {
+ height: 35px;
+ margin-bottom: 8px;
+ display: flex;
+ align-items: center;
+ justify-content: space-between;
+ color: #527d9d;
+ font-size: 0.85rem;
+ cursor: move;
+ user-select: none;
+}
+
+
+/* 共有映像 */
+
+#screen_video {
+ width: 100%;
+ height: calc(100% - 43px);
+ display: block;
+ border-radius: 10px;
+ background: #000000;
+ object-fit: contain;
+}
+
+
+
+
+/* 共有終了ボタン */
+
+#screen_stop {
+ padding: 6px 15px;
+ border: none;
+ border-radius: 15px;
+ background: #e8a5a5;
+ color: #ffffff;
+ font-size: 0.8rem;
+ transition: 0.3s;
+}
+
+#screen_stop:hover {
+ background: #d98b8b;
+}
+
+
+
+/* トースト通知 */
+#toast {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  background: #222;
+  color: white;
+  padding: 15px 25px;
+  border-radius: 10px;
+  font-size: 14px;
+  white-space: pre-line;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+  opacity: 0;
+  transform: translateY(-20px);
+  transition: 0.3s;
+  pointer-events: none;
+  z-index: 9999;
+}
+
+#toast.show {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* 画面共有中のボタン */
+.screen_button:disabled,
+#call_screen:disabled {
+    background: #d8e0e6;
+    color: #9aaab5;
+    border-color: #c5d0d8;
+    cursor: not-allowed;
+    opacity: 0.6;
+    transform: none;
+}
+
+.screen_button:disabled:hover,
+#call_screen:disabled:hover {
+    background: #d8e0e6;
+}

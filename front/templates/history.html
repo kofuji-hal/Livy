@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Livy 取引履歴</title>
+
+    <!-- CSS -->
+    <link rel="stylesheet" href="../static/css/common.css">
+    <link rel="stylesheet" href="../static/css/history.css">
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho&display=swap" rel="stylesheet">
+
+    <!-- JavaScript -->
+    <script src="../static/js/history.js" defer></script>
+</head>
+
+<body>
+
+    <!-- メイン -->
+    <main class="history_main">
+
+        <!-- 戻るボタン -->
+        <a href="myPage.html" class="back_button">←</a>
+
+        <!-- 取引履歴 -->
+        <section class="history_section">
+
+            <!-- 見出し -->
+            <div class="history_heading">
+                <p class="section_subtitle">TRANSACTION HISTORY</p>
+                <h1>取引履歴</h1>
+                <p class="history_description">
+                    これまでの取引状況を確認できます。
+                </p>
+            </div>
+
+            <!-- 取引切り替え -->
+            <div class="history_tabs">
+
+                <!-- 依頼した取引 -->
+                <button type="button" class="history_tab active" data-tab="request">
+                    依頼した取引
+                </button>
+
+                <!-- 解決した取引 -->
+                <button type="button" class="history_tab" data-tab="solution">
+                    解決した取引
+                </button>
+
+            </div>
+
+            <!-- 取引一覧 -->
+            <div class="history_contents">
+
+                <!-- 依頼した取引 -->
+                <div class="history_content active" id="request">
+
+                    <!-- 取引カード -->
+                    <article class="history_card">
+
+                        <!-- カード上部 -->
+                        <div class="history_card_header">
+                            <span class="history_category">依頼</span>
+                            <span class="history_status completed">取引完了</span>
+                        </div>
+
+                        <!-- 取引タイトル -->
+                        <h2 class="history_title">Webサイト制作の依頼</h2>
+
+                        <!-- 取引情報 -->
+                        <div class="history_information">
+
+                            <p>
+                                <span>取引相手</span>
+                                <strong>相手A</strong>
+                            </p>
+
+                            <p>
+                                <span>取引金額</span>
+                                <strong>¥5,000</strong>
+                            </p>
+
+                            <p>
+                                <span>取引日</span>
+                                <strong>2026/12/10</strong>
+                            </p>
+
+                        </div>
+
+                        <!-- カード下部 -->
+                        <div class="history_card_footer">
+
+                            <!-- 詳細 -->
+                            <button type="button" class="history_detail_button">
+                                詳細を見る
+                            </button>
+
+                            <!-- 評価 -->
+                            <button type="button" class="review_button">
+                                評価する
+                            </button>
+
+                        </div>
+
+                    </article>
+
+                    <!-- 取引カード -->
+                    <article class="history_card">
+
+                        <!-- カード上部 -->
+                        <div class="history_card_header">
+                            <span class="history_category">依頼</span>
+                            <span class="history_status progress">進行中</span>
+                        </div>
+
+                        <!-- 取引タイトル -->
+                        <h2 class="history_title">ロゴデザインの依頼</h2>
+
+                        <!-- 取引情報 -->
+                        <div class="history_information">
+
+                            <p>
+                                <span>取引相手</span>
+                                <strong>相手B</strong>
+                            </p>
+
+                            <p>
+                                <span>取引金額</span>
+                                <strong>¥3,000</strong>
+                            </p>
+
+                            <p>
+                                <span>取引日</span>
+                                <strong>2026/12/11</strong>
+                            </p>
+
+                        </div>
+
+                        <!-- カード下部 -->
+                        <div class="history_card_footer">
+
+                            <!-- 詳細 -->
+                            <button type="button" class="history_detail_button">
+                                詳細を見る
+                            </button>
+
+                        </div>
+
+                    </article>
+
+                </div>
+
+                <!-- 解決した取引 -->
+                <div class="history_content" id="solution">
+
+                    <!-- 取引カード -->
+                    <article class="history_card">
+
+                        <!-- カード上部 -->
+                        <div class="history_card_header">
+                            <span class="history_category">解決</span>
+                            <span class="history_status delivered">納品済み</span>
+                        </div>
+
+                        <!-- 取引タイトル -->
+                        <h2 class="history_title">資料作成の依頼</h2>
+
+                        <!-- 取引情報 -->
+                        <div class="history_information">
+
+                            <p>
+                                <span>取引相手</span>
+                                <strong>相手C</strong>
+                            </p>
+
+                            <p>
+                                <span>取引金額</span>
+                                <strong>¥2,000</strong>
+                            </p>
+
+                            <p>
+                                <span>取引日</span>
+                                <strong>2026/12/12</strong>
+                            </p>
+
+                        </div>
+
+                        <!-- カード下部 -->
+                        <div class="history_card_footer">
+
+                            <!-- 詳細 -->
+                            <button type="button" class="history_detail_button">
+                                詳細を見る
+                            </button>
+
+                        </div>
+
+                    </article>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <!-- 取引詳細モーダル -->
+    <div id="history_modal">
+
+        <div class="history_modal_content">
+
+            <!-- タイトル -->
+            <h2>取引詳細</h2>
+
+            <!-- 詳細情報 -->
+            <div class="history_detail">
+
+                <p>
+                    <span>取引タイトル</span>
+                    <strong id="detail_title"></strong>
+                </p>
+
+                <p>
+                    <span>取引相手</span>
+                    <strong id="detail_user"></strong>
+                </p>
+
+                <p>
+                    <span>取引金額</span>
+                    <strong id="detail_price"></strong>
+                </p>
+
+                <p>
+                    <span>取引日</span>
+                    <strong id="detail_date"></strong>
+                </p>
+
+                <p>
+                    <span>取引状況</span>
+                    <strong id="detail_status"></strong>
+                </p>
+
+            </div>
+
+            <!-- 閉じるボタン -->
+            <div class="history_modal_buttons">
+                <button type="button" id="history_close">閉じる</button>
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- 評価モーダル -->
+    <div id="review_modal">
+
+        <div class="review_content">
+
+            <!-- タイトル -->
+            <h2>取引相手を評価</h2>
+            <p class="review_description">
+                今回の取引について評価してください。
+            </p>
+
+            <!-- 星評価 -->
+            <div class="review_item">
+
+                <label>評価</label>
+
+                <div class="review_stars">
+
+                    <button type="button" class="review_star" data-rating="1">★</button>
+                    <button type="button" class="review_star" data-rating="2">★</button>
+                    <button type="button" class="review_star" data-rating="3">★</button>
+                    <button type="button" class="review_star" data-rating="4">★</button>
+                    <button type="button" class="review_star" data-rating="5">★</button>
+
+                </div>
+
+                <p id="review_rating_text">星を選択してください</p>
+
+            </div>
+
+            <!-- 評価コメント -->
+            <div class="review_item">
+
+                <label for="review_comment">コメント（任意）</label>
+
+                <textarea id="review_comment" maxlength="500"
+                          placeholder="取引についての感想を入力してください"></textarea>
+
+            </div>
+
+            <!-- エラーメッセージ -->
+            <p id="review_error"></p>
+
+            <!-- ボタン -->
+            <div class="review_buttons">
+
+                <button type="button" id="review_cancel">
+                    キャンセル
+                </button>
+
+                <button type="button" id="review_submit">
+                    評価を送信
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- トースト通知 -->
+    <div id="toast" role="status" aria-live="polite"></div>
+
+</body>
+</html>
