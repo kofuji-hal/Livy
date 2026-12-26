@@ -5,11 +5,11 @@ import os
 from pathlib import Path
 import re
 import secrets
-import sqlite3
 from threading import Event, Thread
 from urllib.parse import urlencode
 
 from flask import Flask, abort, jsonify, redirect, render_template, request, session, url_for
+import pymysql
 from werkzeug.security import check_password_hash, generate_password_hash
 
 from .core import ApiError, Store, require
@@ -21,16 +21,23 @@ def create_app(config=None):
     app=Flask(__name__,template_folder=str(ROOT/'front/templates'),static_folder=str(ROOT/'front/static'))
     app.config.from_mapping(
         SECRET_KEY=os.environ.get('LIVY_SECRET_KEY') or secrets.token_hex(32),
-        DATABASE=str(ROOT/'instance/livy.sqlite3'),
+        MYSQL_CONFIG={
+            'host':os.environ.get('LIVY_MYSQL_HOST','127.0.0.1'),
+            'port':int(os.environ.get('LIVY_MYSQL_PORT','3306')),
+            'user':os.environ.get('LIVY_MYSQL_USER','livy'),
+            'password':os.environ.get('LIVY_MYSQL_PASSWORD',''),
+            'database':os.environ.get('LIVY_MYSQL_DATABASE','livy'),
+            'charset':'utf8mb4',
+            'connect_timeout':5,
+        },
         MAX_CONTENT_LENGTH=16*1024, MAX_FORM_PARTS=30, SESSION_COOKIE_HTTPONLY=True,
         SESSION_COOKIE_SAMESITE='Lax', PERMANENT_SESSION_LIFETIME=timedelta(hours=2),
         TRUSTED_HOSTS=['localhost','127.0.0.1'], AUCTION_WORKER=False,
     )
     if config:
         app.config.update(config)
-    db_file=Path(app.config['DATABASE'])
-    db_file.parent.mkdir(parents=True,exist_ok=True)
-    store=Store(db_file)
+    store=Store(app.config['MYSQL_CONFIG'])
+    app.extensions['livy_store']=store
     dummy_hash=generate_password_hash(secrets.token_hex(32))
 
     def csrf():
@@ -136,7 +143,7 @@ def create_app(config=None):
                 with store.db(write=True) as db:
                     uid=db.execute('INSERT INTO users(email,password_hash,role) VALUES(?,?,?)',
                                    (email,digest,role)).lastrowid
-            except sqlite3.IntegrityError:
+            except pymysql.IntegrityError:
                 raise ApiError(409,'アカウントを作成できません。既存の方はログインしてください') from None
         else:
             with store.db() as db:
@@ -287,7 +294,7 @@ def create_app(config=None):
             while not stop.wait(1):
                 try:
                     store.settle_due()
-                except sqlite3.Error:
+                except pymysql.MySQLError:
                     app.logger.exception('入札締切の確定処理に失敗しました')
         worker=Thread(target=settle_loop, name='livy-auction', daemon=True)
         worker.start()

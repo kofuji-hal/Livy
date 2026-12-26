@@ -3,7 +3,9 @@ from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
 import re
-import sqlite3
+
+import pymysql
+from pymysql.cursors import DictCursor
 
 SCHEMA = Path(__file__).with_name('schema.sql').read_text(encoding='utf-8')
 MAX_YEN = 100_000_000
@@ -42,31 +44,49 @@ def deadline(value, future=True):
         raise ApiError(400, '納期が不正です（ISO 8601）') from None
 
 
+class Database:
+    def __init__(self, connection):
+        self.connection = connection
+
+    def execute(self, sql, params=()):
+        cursor = self.connection.cursor()
+        cursor.execute(sql.replace('?', '%s'), params)
+        return cursor
+
+
 class Store:
-    def __init__(self, path):
-        self.path = str(path)
+    def __init__(self, config):
+        self.config = dict(config)
         with self.db() as db:
-            db.executescript(SCHEMA)
+            for statement in SCHEMA.split(';'):
+                if statement.strip():
+                    db.execute(statement)
         with self.db(write=True) as db:
-            if 'auction_deadline' not in {r['name'] for r in db.execute('PRAGMA table_info(requests)')}:
-                db.execute('ALTER TABLE requests ADD COLUMN auction_deadline TEXT')
-            db.execute('CREATE INDEX IF NOT EXISTS request_auction_deadline ON requests(status,auction_deadline)')
+            column=db.execute('''SELECT 1 FROM information_schema.columns
+                                 WHERE table_schema=DATABASE() AND table_name='requests'
+                                 AND column_name='auction_deadline' LIMIT 1''').fetchone()
+            if not column:
+                db.execute('ALTER TABLE requests ADD COLUMN auction_deadline VARCHAR(40) NULL')
+            index=db.execute('''SELECT 1 FROM information_schema.statistics
+                                WHERE table_schema=DATABASE() AND table_name='requests'
+                                AND index_name='request_auction_deadline' LIMIT 1''').fetchone()
+            if not index:
+                db.execute('CREATE INDEX request_auction_deadline ON requests(status,auction_deadline)')
 
     @contextmanager
     def db(self, write=False):
-        db = sqlite3.connect(self.path, timeout=5)
-        db.row_factory = sqlite3.Row
-        db.execute('PRAGMA foreign_keys=ON')
+        connection = pymysql.connect(**self.config, cursorclass=DictCursor, autocommit=False)
+        db = Database(connection)
         try:
             if write:
-                db.execute('BEGIN IMMEDIATE')
+                connection.begin()
             yield db
-            db.commit()
+            connection.commit()
         except BaseException:
-            db.rollback()
+            connection.rollback()
             raise
         finally:
-            db.close()
+            connection.close()
 
     @staticmethod
     def one(db, sql, *params):
@@ -81,7 +101,7 @@ class Store:
                               (now,)).fetchone():
                 return
         with self.db(write=True) as db:
-            due=db.execute("SELECT id FROM requests WHERE status='01' AND auction_deadline<=?", (now,)).fetchall()
+            due=db.execute("SELECT id FROM requests WHERE status='01' AND auction_deadline<=? FOR UPDATE", (now,)).fetchall()
             for row in due:
                 rid=row['id']
                 pick=db.execute("SELECT * FROM bids WHERE request_id=? AND state='01' ORDER BY amount,id LIMIT 1",
@@ -121,7 +141,8 @@ class Store:
             m = re.fullmatch(r'/api/requests/([1-9][0-9]{0,9})(?:/(bids|accept|cancel))?', path)
             if m:
                 rid = number(int(m[1]))
-                req = self.one(db, 'SELECT * FROM requests WHERE id=?', rid)
+                lock=' FOR UPDATE' if method != 'GET' else ''
+                req = self.one(db, 'SELECT * FROM requests WHERE id=?'+lock, rid)
                 owner = req['owner_id'] == actor
                 action = m[2]
                 if action is None and method == 'GET':
@@ -219,7 +240,6 @@ class Store:
 
     def auction_view(self,rid,actor):
         with self.db() as db:
-            db.execute('BEGIN')
             item=self.one(db,'SELECT * FROM requests WHERE id=?',rid)
             me=db.execute('SELECT role FROM users WHERE id=?',(actor,)).fetchone()
             owner=actor==item['owner_id']

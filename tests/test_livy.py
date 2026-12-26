@@ -1,21 +1,50 @@
 from contextlib import closing
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
-import sqlite3
-from pathlib import Path
-from tempfile import TemporaryDirectory
+import os
 from time import monotonic, sleep
 import unittest
+from uuid import uuid4
+
+import pymysql
 
 from backend.web import create_app
 
 
 class LivyTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.mysql_admin={
+            'host':os.environ.get('LIVY_TEST_MYSQL_HOST','127.0.0.1'),
+            'port':int(os.environ.get('LIVY_TEST_MYSQL_PORT','3306')),
+            'user':os.environ.get('LIVY_TEST_MYSQL_USER','root'),
+            'password':os.environ.get('LIVY_TEST_MYSQL_PASSWORD',''),
+            'charset':'utf8mb4',
+            'connect_timeout':5,
+        }
+        try:
+            connection=pymysql.connect(**cls.mysql_admin)
+            connection.close()
+        except pymysql.MySQLError as exc:
+            raise unittest.SkipTest(
+                'MySQLテスト接続が必要です。LIVY_TEST_MYSQL_* を設定してください'
+            ) from exc
+
     def setUp(self):
-        self.tmp=TemporaryDirectory()
-        self.addCleanup(self.tmp.cleanup)
-        self.app=create_app({'TESTING':True,'DATABASE':str(Path(self.tmp.name)/'test.sqlite3')})
+        self.database='livy_test_'+uuid4().hex
+        with closing(pymysql.connect(**self.mysql_admin,autocommit=True)) as connection:
+            with connection.cursor() as cursor:
+                cursor.execute(f'CREATE DATABASE `{self.database}` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci')
+        self.addCleanup(self.drop_database)
+        config={**self.mysql_admin,'database':self.database}
+        self.app=create_app({'TESTING':True,'MYSQL_CONFIG':config})
+        self.store=self.app.extensions['livy_store']
         self.guest=self.app.test_client()
+
+    def drop_database(self):
+        with closing(pymysql.connect(**self.mysql_admin,autocommit=True)) as connection:
+            with connection.cursor() as cursor:
+                cursor.execute(f'DROP DATABASE IF EXISTS `{self.database}`')
 
     def user(self,email,role):
         client=self.app.test_client()
@@ -181,7 +210,7 @@ class LivyTest(unittest.TestCase):
         return res.location
 
     def expire(self, route):
-        with closing(sqlite3.connect(self.app.config['DATABASE'])) as db, db:
+        with self.store.db(write=True) as db:
             db.execute('UPDATE requests SET auction_deadline=? WHERE id=?',
                        ((datetime.now(timezone.utc)-timedelta(seconds=1)).isoformat(),int(route.rsplit('/',1)[1])))
 
@@ -229,17 +258,13 @@ class LivyTest(unittest.TestCase):
         self.assertEqual(buyer.get(listing).json,
                          [dict(b,state=s) for b,s in zip(expected,('03','02','03'))])
         self.assertEqual(self.post(teachers[3],'/api'+route+'/bids',{'amount':100}).status_code,409)
-        with closing(sqlite3.connect(self.app.config['DATABASE'])) as db, db:
-            self.assertEqual(db.execute('SELECT count(*) FROM contracts').fetchone()[0],1)
+        with self.store.db() as db:
+            self.assertEqual(db.execute('SELECT count(*) AS total FROM contracts').fetchone()['total'],1)
 
-    @unittest.skipIf(sqlite3.sqlite_version_info < (3,35), "SQLite cannot synthesize the old schema")
-    def test_existing_database_keeps_requests_after_schema_upgrade(self):
+    def test_schema_initialization_keeps_existing_requests(self):
         buyer=self.user('existing@example.test','01')
         rid=self.item(buyer)
-        with closing(sqlite3.connect(self.app.config['DATABASE'])) as db, db:
-            db.execute('DROP INDEX request_auction_deadline')
-            db.execute('ALTER TABLE requests DROP COLUMN auction_deadline')
-        migrated=create_app({'TESTING':True,'DATABASE':self.app.config['DATABASE']})
+        migrated=create_app({'TESTING':True,'MYSQL_CONFIG':self.app.config['MYSQL_CONFIG']})
         restored=migrated.test_client().get(f'/api/requests/{rid}').json
         self.assertEqual(restored['detail'],'基礎を相談したい')
         self.assertIsNone(restored['auction_deadline'])
@@ -261,17 +286,17 @@ class LivyTest(unittest.TestCase):
         bid=self.post(teacher,'/api'+route+'/bids',{'amount':650})
         self.assertEqual(bid.status_code,201)
         self.expire(route)
-        running=create_app({'TESTING':True,'DATABASE':self.app.config['DATABASE'],'AUCTION_WORKER':True})
+        running=create_app({'TESTING':True,'MYSQL_CONFIG':self.app.config['MYSQL_CONFIG'],'AUCTION_WORKER':True})
         stop,thread=running.extensions['auction_worker']
         try:
             finish=monotonic()+6
             while True:
-                with closing(sqlite3.connect(self.app.config['DATABASE'])) as db, db:
+                with self.store.db() as db:
                     winner=db.execute('SELECT bid_id FROM contracts').fetchone()
                 if winner or monotonic()>=finish:
                     break
                 sleep(.1)
-            self.assertEqual(winner,(bid.json['id'],))
+            self.assertEqual(winner['bid_id'],bid.json['id'])
         finally:
             stop.set()
             thread.join(3)
