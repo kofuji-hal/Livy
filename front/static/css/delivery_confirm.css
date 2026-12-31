@@ -178,7 +178,7 @@ h3 {
 
 .primary_button {
     background: #a9cce5;
-    color: #ffffff;
+    color: #234e70;
 }
 
 .secondary_button {
@@ -188,6 +188,7 @@ h3 {
 
 .primary_button:hover {
     background: #8fbad8;
+    color: #234e70;
 }
 
 .secondary_button:hover {
