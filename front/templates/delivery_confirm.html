@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Livy 納品確認</title>
+
+    <!-- CSS -->
+    <link rel="stylesheet" href="../static/css/common.css">
+    <link rel="stylesheet" href="../static/css/delivery_confirm.css">
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho&display=swap" rel="stylesheet">
+
+    <!-- JavaScript -->
+    <script src="../static/js/delivery_confirm.js" defer></script>
+</head>
+
+<body>
+
+    <!-- ヘッダー -->
+    <header class="page_header">
+        <a href="myPage.html" class="back_link">← マイページ</a>
+        <a href="myPage.html" class="header_logo">Livy</a>
+    </header>
+
+    <!-- メイン -->
+    <main class="page_main">
+
+        <p class="section_subtitle">DELIVERY CONFIRMATION</p>
+        <h1>納品確認</h1>
+        <p class="page_description">
+            納品内容を確認し、承認または修正依頼を選んでください。
+        </p>
+
+        <!-- 納品確認 -->
+        <section class="delivery_card" id="delivery_section">
+
+            <span class="status_badge" id="delivery_status">確認待ち</span>
+
+            <h2 id="request_title">SNS用ロゴの制作</h2>
+
+            <!-- 取引情報 -->
+            <dl class="delivery_information">
+                <div>
+                    <dt>支援者</dt>
+                    <dd id="supporter_name">ユーザー2</dd>
+                </div>
+                <div>
+                    <dt>納品日時</dt>
+                    <dd id="delivery_date">2026/12/15 09:30</dd>
+                </div>
+                <div>
+                    <dt>納品回数</dt>
+                    <dd id="delivery_count">2回目</dd>
+                </div>
+            </dl>
+
+            <!-- 納品内容 -->
+            <h3>納品内容</h3>
+            <p id="delivery_message">
+                ご依頼のロゴを修正しました。
+                文字サイズを調整した第2版です。
+                ご確認ください。
+            </p>
+
+            <!-- 添付ファイル -->
+            <h3>添付ファイル</h3>
+            <p class="file_note">
+                ※現在はLive Server用のサンプル表示です。
+            </p>
+            <div class="file_item">
+                📎 logo_revision_v2.png（サンプル）
+            </div>
+
+            <!-- 納品履歴 -->
+            <h3>納品履歴</h3>
+            <ol class="delivery_history">
+                <li>12/13 14:00　初回納品</li>
+                <li>12/14 10:00　修正依頼</li>
+                <li>12/15 09:30　再納品</li>
+            </ol>
+
+            <!-- 操作ボタン -->
+            <div class="action_buttons">
+                <button type="button" id="revision_button" class="secondary_button">
+                    修正を依頼する
+                </button>
+                <button type="button" id="approve_button" class="primary_button">
+                    納品を承認する
+                </button>
+            </div>
+
+            <!-- 修正依頼 -->
+            <div class="revision_area" id="revision_area" hidden>
+
+                <label for="revision_message">修正してほしい内容</label>
+
+                <textarea
+                    id="revision_message"
+                    rows="4"
+                    maxlength="1000"
+                    placeholder="修正内容を具体的に入力してください"
+                ></textarea>
+
+                <div class="action_buttons">
+                    <button type="button" id="cancel_revision" class="secondary_button">
+                        キャンセル
+                    </button>
+                    <button type="button" id="submit_revision" class="primary_button">
+                        修正依頼を送る
+                    </button>
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- 取引終了 -->
+        <section class="complete_card" id="complete_section" hidden>
+
+            <span class="complete_icon">✓</span>
+
+            <h2>取引が完了しました</h2>
+
+            <p>
+                納品を承認しました。
+                評価は取引履歴から行えます。
+            </p>
+
+            <a href="history.html" class="primary_button link_button">
+                取引履歴で評価する
+            </a>
+
+        </section>
+
+        <!-- メッセージ -->
+        <p class="feedback_message" id="feedback_message" role="status" aria-live="polite"></p>
+
+    </main>
+
+</body>
+</html>
